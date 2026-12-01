@@ -76,10 +76,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Pixelify San
 .ctrl .seg{grid-column:1/-1}
 .seg button{flex:1}
 .seg{display:flex;border:3px solid var(--k);border-radius:8px;overflow:hidden;box-shadow:0 3px 0 var(--k)}
-.seg button{font:13px Silkscreen,monospace;border:0;padding:10px 8px;background:#e8e0d0;color:#6b5a80;cursor:pointer}
+.seg button{font:13px Silkscreen,monospace;border:0;padding:11px 6px;background:#f7f3ff;color:#8a7fa0;cursor:pointer;min-height:46px}
 .seg button+button{border-left:3px solid var(--k)}
-.seg button[aria-pressed=true]{background:#2d2140;color:#fff;box-shadow:inset 0 3px 0 rgba(0,0,0,.45)}
-.seg button[aria-pressed=true]::before,.pill.on::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:#7dff9a;box-shadow:0 0 0 2px rgba(0,0,0,.25);vertical-align:0}
+.seg button[aria-pressed=true]{background:#ffd84a;color:#1f2a1c;font-weight:700;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.seg button[aria-pressed=true]::before{content:"";display:inline-block;width:5px;height:10px;margin:0 8px 2px 0;border:solid #1f2a1c;border-width:0 3px 3px 0;transform:rotate(45deg);vertical-align:middle}
+.badge{position:absolute;top:6px;right:6px;font:700 12px Silkscreen,monospace;background:#ff4d6d;color:#fff;padding:3px 7px;border-radius:6px;pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.3)}
 .card{text-align:left;width:100%;max-width:420px;background:color-mix(in srgb,var(--ink) 6%,var(--bg));border:2px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:18px;padding:16px}
 .card h2{font:700 20px/1.1 Silkscreen,monospace;margin:0 0 4px}
 .card>p{margin:0 0 6px;color:var(--muted);font-size:15px}
@@ -112,10 +113,10 @@ details li{margin-bottom:4px}
 .code input{font-size:16px;user-select:text;width:100%}
 .note{color:var(--muted);font-size:14px;min-height:20px;margin-top:6px}
 .book{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.card{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:12px;padding:10px 6px;text-align:center}
-.card svg{width:44px;height:44px;display:block;margin:0 auto 4px}
-.card b{display:block;font-weight:600;font-size:15px}
-.card small{color:var(--muted);font-size:13px}
+.bcard{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:12px;padding:10px 6px;text-align:center}
+.bcard svg{width:44px;height:44px;display:block;margin:0 auto 4px}
+.bcard b{display:block;font-weight:600;font-size:15px}
+.bcard small{color:var(--muted);font-size:13px}
 .dots{display:flex;justify-content:center;gap:3px;margin-top:4px;min-height:9px}
 .dots i{width:9px;height:9px;border-radius:50%;border:1px solid var(--k)}
 .fam{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
@@ -143,6 +144,7 @@ details li{margin-bottom:4px}
         <canvas id="cv" width="48" height="32" aria-label="Your pet"></canvas>
         <div class="grid"></div>
         <div class="pops" id="pops"></div>
+        <div class="badge" id="spdBadge" hidden>FAST x60</div>
         <form id="ov" class="ov" hidden>
           <p id="ovText">A new egg! Name it:</p>
           <input id="petName" maxlength="10" autocomplete="off" value="Mochi">
@@ -169,8 +171,8 @@ details li{margin-bottom:4px}
   </div>
 
   <section class="card" aria-labelledby="setH"><h2 id="setH">Settings</h2>
-    <div class="row"><div class="lbl">Time speed</div><div class="seg" role="group" aria-label="Time speed"><button id="spd1" aria-pressed="true">Real time</button><button id="spd60" aria-pressed="false">Fast x60</button></div></div>
-    <div class="row"><div class="lbl">Sound</div><div class="seg" role="group" aria-label="Sound"><button id="snd1" aria-pressed="true">On</button><button id="snd0" aria-pressed="false">Off</button></div></div>
+    <div class="row"><div class="lbl">Time speed: <b></b></div><div class="seg" role="group" aria-label="Time speed"><button id="spd1" aria-pressed="true">Real time</button><button id="spd60" aria-pressed="false">Fast x60</button></div><p class="note" style="margin:0">Real time follows your clock. Fast x60 turns 1 real minute into 1 game hour.</p><div hidden></div></div>
+    <div class="row"><div class="lbl">Sound: <b></b></div><div class="seg" role="group" aria-label="Sound"><button id="snd1" aria-pressed="true">On</button><button id="snd0" aria-pressed="false">Off</button></div></div>
     <div class="row"><div class="lbl">Start again with a new egg</div><button class="pill danger" id="reset">Start over</button></div>
   </section>
 
@@ -181,8 +183,8 @@ details li{margin-bottom:4px}
     <div class="row"><div class="lbl">Pet colour: <b id="petName2">-</b></div><div class="skins" id="petc" role="group" aria-label="Pet colour"></div></div>
     <div class="row"><label for="nameIn">Pet name</label><div class="field"><input id="nameIn" maxlength="14" autocomplete="off"><button class="pill" id="nameSave">Rename</button></div></div>
     <div class="row"><label for="stickIn">Sticker label</label><div class="field"><input id="stickIn" maxlength="10" autocomplete="off" placeholder="BLOBBIT"><button class="pill" id="stickSave">Apply</button></div></div>
-    <div class="row"><div class="lbl">Page</div><div class="seg" role="group" aria-label="Page theme"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div></div>
-    <div class="row"><div class="lbl">Text size</div><div class="seg" role="group" aria-label="Text size"><button data-ts="0">Normal</button><button data-ts="1">Large</button></div></div>
+    <div class="row"><div class="lbl">Page: <b></b></div><div class="seg" role="group" aria-label="Page theme"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div></div>
+    <div class="row"><div class="lbl">Text size: <b></b></div><div class="seg" role="group" aria-label="Text size"><button data-ts="0">Normal</button><button data-ts="1">Large</button></div></div>
     <div class="row"><button class="pill" id="lookReset">Reset appearance</button><div class="note" id="cuNote" aria-live="polite"></div></div>
   </section>
 
@@ -635,7 +637,8 @@ function status(){
   return'Doing OK';
 }
 function fmtAge(m){m=Math.max(0,m);if(m<60)return Math.floor(m)+' min';if(m<1440)return Math.floor(m/60)+' hr';const d=Math.floor(m/1440);return d+(d===1?' day':' days')}
-function muteUI(){$('snd1').setAttribute('aria-pressed',!muted);$('snd0').setAttribute('aria-pressed',muted)}
+function syncSegs(){document.querySelectorAll('.row').forEach(row=>{const sg=row.querySelector('.seg'),b=row.querySelector('.lbl b');if(!sg||!b)return;const on=sg.querySelector('[aria-pressed=true]');b.textContent=on?on.textContent:'-'})}
+function muteUI(){$('snd1').setAttribute('aria-pressed',!muted);$('snd0').setAttribute('aria-pressed',muted);syncSegs()}
 function ui(){muteUI();if(S&&$('petName2').textContent!==((S.stage!=='egg'&&S.stage!=='dead')?PETN[S.pal]:'hatch your pet first'))petLook();
   if(!S)return;
   for(const[k]of STATS){const v=S.stage==='egg'?0:S[k],n=Math.ceil(v/10),bar=$('b-'+k);
@@ -650,7 +653,7 @@ function ui(){muteUI();if(S&&$('petName2').textContent!==((S.stage!=='egg'&&S.st
   $('iGen').textContent='Gen '+S.gen;$('iTrait').textContent=S.trait||'None';$('iSnack').textContent=S.stage==='egg'?'-':S.snacks+' / 4';
   const off=S.stage==='egg'||S.stage==='dead';
   document.querySelectorAll('#btns button').forEach(b=>{const a=b.dataset.a;b.disabled=(off&&a!=='egg')||(S.asleep&&a!=='light'&&!['left','right','back','cl','cr','m0','m1','m2'].includes(a))||(!!game&&game.type==='memory'&&/^m\d$/.test(a)&&game.phase!=='input')});
-  $('spd1').setAttribute('aria-pressed',S.speed===1);$('spd60').setAttribute('aria-pressed',S.speed===60);
+  $('spd1').setAttribute('aria-pressed',S.speed===1);$('spd60').setAttribute('aria-pressed',S.speed===60);$('spdBadge').hidden=S.speed!==60;syncSegs();
   const ov=$('ov');
 }
 $('ov').addEventListener('submit',e=>{e.preventDefault();const n=$('petName').value.trim().slice(0,10)||'Mochi';const sp=S?S.speed:1;S=fresh(n);S.speed=sp;px=18;feedMenu=talkMenu=gameMenu=false;game=null;act=null;visitor=null;$('ov').hidden=true;save();renderBtns()});
@@ -689,6 +692,7 @@ function applyLook(){const d=$('device');d.dataset.skin=look.skin;d.dataset.btn=
   swatches('btnc',BTNC,look.btn,k=>{look.btn=k;saveLook()});
   document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===look.theme));
   document.querySelectorAll('[data-ts]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ts===+look.big));
+  syncSegs();
   if(document.activeElement!==$('stickIn'))$('stickIn').value=look.stick;
   petLook()}
 function petLook(){const ok=S&&S.stage!=='egg'&&S.stage!=='dead';$('petName2').textContent=ok?PETN[S.pal]:'hatch your pet first';
@@ -709,7 +713,7 @@ $('snd1').onclick=()=>setMute(false);$('snd0').onclick=()=>setMute(true);
 function svgSprite(rows,p,sil){let r='';rows.forEach((row,j)=>{[...row].forEach((c,i)=>{if(c!=='.')r+=`<rect x="${i}" y="${j}" width="1.04" height="1.04" fill="${sil?'#8f86a0':(p[c]||K)}"/>`})});
   const w=rows[0].length,h=rows.length,m=Math.max(w,h);return`<svg viewBox="${(w-m)/2} ${(h-m)/2} ${m} ${m}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
 function renderBook(){const d=jget(DKEY,{}),el=$('book');let n=0;el.innerHTML='';
-  for(const[k,l]of DEX){const seen=d[k]||[];if(seen.length)n++;const c=document.createElement('div');c.className='card';
+  for(const[k,l]of DEX){const seen=d[k]||[];if(seen.length)n++;const c=document.createElement('div');c.className='bcard';
     c.innerHTML=svgSprite(SP[k],palFor(seen[0]??0,k),!seen.length)+'<b></b><small></small><div class="dots"></div>';
     c.querySelector('b').textContent=seen.length?l:'???';c.querySelector('small').textContent=seen.length?seen.length+' of 4 colours':'Not found yet';
     c.querySelector('.dots').innerHTML=seen.map(i=>`<i style="background:${PALS[i].b}"></i>`).join('');el.appendChild(c)}
