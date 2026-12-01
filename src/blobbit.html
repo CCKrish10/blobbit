@@ -184,7 +184,7 @@ details li{margin-bottom:4px}
     <div class="row"><div class="lbl">Start again with a new egg</div><button class="pill danger" id="reset">Start over</button></div>
   </section>
 
-  <details class="card" id="cuBox"><summary><h2 id="cuH">Customise</h2><span class="tog"><span class="tog-o">Show</span><span class="tog-c">Hide</span><i></i></span></summary><p>Make the toy and your pet your own. Choices are saved on this device.</p>
+  <details class="card" id="cuBox"><summary><h2 id="cuH">Customise</h2><span class="tog"><span class="tog-o">Show</span><span class="tog-c">Hide</span><i></i></span></summary><p>Make the toy and your pet your own. Choices are saved on this device. Recolouring doesn't count towards the Pet book.</p>
     <div class="row"><div class="lbl">Casing: <b id="skinName">Coral</b></div><div class="skins" id="skins" role="group" aria-label="Casing colour"></div></div>
     <div class="row"><div class="lbl">Screen: <b id="lcdName">Classic green</b></div><div class="skins" id="lcds" role="group" aria-label="Screen colour"></div></div>
     <div class="row"><div class="lbl">Buttons: <b id="btnName">Cream</b></div><div class="skins" id="btnc" role="group" aria-label="Button colour"></div></div>
@@ -301,6 +301,7 @@ const TRAITS={wing:['Sunny','fun drains slower'],adult:['Hardy','gets sick less'
 const DEX=[['baby','Blob'],['child','Sprout'],['teen','Teen'],['wing','Sparkwing'],['adult','Blobbit'],['grump','Grumblob']];
 const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 function dexAdd(s){const k=s.stage==='adult'?(s.form||'adult'):s.stage;if(!DEX.some(d=>d[0]===k))return;const d=jget(DKEY,{});d[k]=d[k]||[];if(!d[k].includes(s.pal)){d[k].push(s.pal);jset(DKEY,d);setTimeout(renderBook)}}
+try{if(!localStorage.getItem('blobbit-dexfix')){const d=jget(DKEY,{});for(const k in d)if(Array.isArray(d[k])&&d[k].length>1)d[k]=d[k].slice(0,1);jset(DKEY,d);localStorage.setItem('blobbit-dexfix','1')}}catch(e){}
 const ROMAN=['','','II','III','IV','V','VI','VII','VIII','IX','X'];
 function graves(){try{return JSON.parse(localStorage.getItem(GKEY)||'[]')}catch(e){return[]}}
 function addGrave(s){const g=graves();const d=s.dmg||{};const c=Object.keys(d).sort((a,b)=>d[b]-d[a])[0];
@@ -705,7 +706,7 @@ function applyLook(){const d=$('device');d.dataset.skin=look.skin;d.dataset.btn=
   if(document.activeElement!==$('stickIn'))$('stickIn').value=look.stick;
   petLook()}
 function petLook(){const ok=S&&S.stage!=='egg'&&S.stage!=='dead';$('petName2').textContent=ok?PETN[S.pal]:'hatch your pet first';
-  swatches('petc',PALS.map((q,i)=>[String(i),PETN[i],q.b]),ok?String(S.pal):'-',k=>{if(!ok)return;S.pal=+k;save();dexAdd(S);petLook();play('pat');$('cuNote').textContent='New colour for '+S.name+'!'});
+  swatches('petc',PALS.map((q,i)=>[String(i),PETN[i],q.b]),ok?String(S.pal):'-',k=>{if(!ok)return;S.pal=+k;save();petLook();play('pat');$('cuNote').textContent='New colour for '+S.name+'!'});
   document.querySelectorAll('#petc button').forEach(b=>b.disabled=!ok);
   if(S&&document.activeElement!==$('nameIn'))$('nameIn').value=S.name}
 function saveLook(){jset(LKEY,look);applyLook()}
