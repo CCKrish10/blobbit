@@ -94,6 +94,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Pixelify San
 .row .lbl b{color:var(--ink)}
 .field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .field input{font:16px "Pixelify Sans",sans-serif;padding:8px 10px;border:3px solid var(--k);border-radius:8px;background:color-mix(in srgb,var(--ink) 4%,var(--bg));color:var(--ink);min-height:44px;width:100%}
+.card>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;min-height:44px;font:inherit}
+.card>summary::-webkit-details-marker{display:none}
+.card>summary h2{margin:0}
+.tog{display:inline-flex;align-items:center;gap:8px;font:13px Silkscreen,monospace;padding:8px 12px;border:3px solid var(--k);border-radius:8px;background:#ffd84a;color:#1f2a1c;box-shadow:0 3px 0 var(--k)}
+.tog i{width:9px;height:9px;border:solid #1f2a1c;border-width:0 3px 3px 0;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+details[open] .tog i{transform:rotate(-135deg) translateY(-2px)}
+details[open] .tog-o,details:not([open]) .tog-c{display:none}
+details.card[open]>summary{margin-bottom:8px}
 .danger{background:#ffe1e1!important}
 .wrap.big{zoom:1.12}
 details{width:100%;max-width:420px;color:var(--ink)}
@@ -182,7 +190,7 @@ details li{margin-bottom:4px}
     <div class="row"><div class="lbl">Start again with a new egg</div><button class="pill danger" id="reset">Start over</button></div>
   </section>
 
-  <section class="card" aria-labelledby="cuH"><h2 id="cuH">Customise</h2><p>Make the toy and your pet your own. Choices are saved on this device.</p>
+  <details class="card" id="cuBox"><summary><h2 id="cuH">Customise</h2><span class="tog"><span class="tog-o">Show</span><span class="tog-c">Hide</span><i></i></span></summary><p>Make the toy and your pet your own. Choices are saved on this device.</p>
     <div class="row"><div class="lbl">Casing: <b id="skinName">Coral</b></div><div class="skins" id="skins" role="group" aria-label="Casing colour"></div></div>
     <div class="row"><div class="lbl">Screen: <b id="lcdName">Classic green</b></div><div class="skins" id="lcds" role="group" aria-label="Screen colour"></div></div>
     <div class="row"><div class="lbl">Buttons: <b id="btnName">Cream</b></div><div class="skins" id="btnc" role="group" aria-label="Button colour"></div></div>
@@ -192,7 +200,7 @@ details li{margin-bottom:4px}
     <div class="row"><div class="lbl">Page: <b></b></div><div class="seg" role="group" aria-label="Page theme"><button data-th="auto">Auto</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div></div>
     <div class="row"><div class="lbl">Text size: <b></b></div><div class="seg" role="group" aria-label="Text size"><button data-ts="0">Normal</button><button data-ts="1">Large</button></div></div>
     <div class="row"><button class="pill" id="lookReset">Reset appearance</button><div class="note" id="cuNote" aria-live="polite"></div></div>
-  </section>
+  </details>
 
   <section class="panel" aria-labelledby="apH"><h2 id="apH">App</h2>
     <p id="appStatus">Install Blobbit to play full screen and offline.</p>
@@ -227,6 +235,7 @@ details li{margin-bottom:4px}
       <li>If food or fun hit zero, or it stays sick, its health falls. At zero health it dies.</li>
       <li>It grows: egg, blob, sprout, teen, then a grown creature. Good care decides which grown form you get.</li>
       <li>Tap the pet to give it a pat.</li>
+      <li>Open Customise to change the casing, screen, buttons, pet colour, name and sticker.</li>
       <li>Its body shows how fed it is: skinny when the food bar is low, round when it's full, and extra chunky over 25 g.</li>
       <li>Meals fill it up. Snacks make it happy, but 4 snacks close together give it a tummy ache, and over 25 g it gets chubby and tires faster.</li>
       <li>Play has three games: Guess (which way it turns), Catch (move with Left and Right or tap the screen sides) and Memory (repeat the pattern).</li>
@@ -716,6 +725,8 @@ document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{look.theme=b.da
 document.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{look.big=+b.dataset.ts;saveLook()});
 $('stickSave').onclick=()=>{look.stick=$('stickIn').value.trim().slice(0,10);saveLook();$('cuNote').textContent='Sticker updated.'};
 $('nameSave').onclick=()=>{const n=$('nameIn').value.trim().slice(0,14);if(!S||!n)return;S.name=n;save();ui();$('cuNote').textContent='Your pet is now called '+n+'.'};
+try{if(localStorage.getItem('blobbit-cu')==='1')$('cuBox').open=true}catch(e){}
+$('cuBox').addEventListener('toggle',()=>{try{localStorage.setItem('blobbit-cu',$('cuBox').open?'1':'0')}catch(e){}});
 $('lookReset').onclick=()=>{look={...LOOK0};saveLook();$('cuNote').textContent='Appearance reset.'};
 applyLook();
 $('star').innerHTML=svgIcon(["...k...","..kyk..","kkyyykk","kyyyyyk",".kyyyk.","kyk.kyk","kk...kk"]);
