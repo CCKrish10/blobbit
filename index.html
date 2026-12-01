@@ -578,7 +578,7 @@ function renderBtns(){let b;
   else if(game&&game.type==='catch')b=[['cl','Left',ICON.left],['cr','Right',ICON.right]];
   else if(game)b=[['left','Left',ICON.left],['right','Right',ICON.right]];
   else if(talkMenu)b=[['scold','Scold',ICON.scold],['givein','Give in',ICON.givein],...(canPass()?[['pass','Pass on',SP.egg]]:[]),['back','Back',ICON.left]];
-  else b=[['feed','Feed',ICON.feed],['play','Play',ICON.play],['clean','Clean',ICON.clean],['heal','Heal',ICON.heal],['talk','Talk',ICON.talk],['light',S&&!S.lights?'Turn light on':'Turn light off',ICON.light]];
+  else b=[['feed','Feed',ICON.feed],['play','Play',ICON.play],['clean','Clean',ICON.clean],['heal','Heal',ICON.heal],['talk','Talk',ICON.talk],['light',S&&!S.lights?'Turn<br>light on':'Turn<br>light off',ICON.light]];
   $('btns').style.gridTemplateColumns=`repeat(${b.length>4?3:b.length},minmax(0,1fr))`;
   $('btns').innerHTML=b.map(([id,l,ic])=>`<button data-a="${id}"><span class="cap">${svgIcon(ic)}</span>${l}</button>`).join('');
   ui()}
