@@ -75,8 +75,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Pixelify San
 .ctrl .seg{grid-column:1/-1}
 .seg button{flex:1}
 .seg{display:flex;border:3px solid var(--k);border-radius:8px;overflow:hidden;box-shadow:0 3px 0 var(--k)}
-.seg button{font:13px Silkscreen,monospace;border:0;padding:8px 10px;background:var(--btn);color:var(--k);cursor:pointer}
-.seg button[aria-pressed=true]{background:#2d2140;color:#fff}
+.seg button{font:13px Silkscreen,monospace;border:0;padding:10px 8px;background:#e8e0d0;color:#6b5a80;cursor:pointer}
+.seg button+button{border-left:3px solid var(--k)}
+.seg button[aria-pressed=true]{background:#2d2140;color:#fff;box-shadow:inset 0 3px 0 rgba(0,0,0,.45)}
+.seg button[aria-pressed=true]::before,.pill.on::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:#7dff9a;box-shadow:0 0 0 2px rgba(0,0,0,.25);vertical-align:0}
+.setlbl{grid-column:1/-1;font:13px Silkscreen,monospace;color:var(--muted);margin-bottom:-6px}
+#mute{background:#e8e0d0;color:#6b5a80}
+#mute.on{background:#2d2140;color:#fff;box-shadow:inset 0 3px 0 rgba(0,0,0,.45);transform:translateY(3px)}
 details{width:100%;max-width:420px;color:var(--ink)}
 summary{cursor:pointer;font-family:Silkscreen,monospace;font-size:14px}
 details ul{padding-left:20px;margin:8px 0}
@@ -85,9 +90,13 @@ details li{margin-bottom:4px}
 .away b{font-family:Silkscreen,monospace;font-size:13px;display:block;margin-bottom:2px;color:#ffd84a}
 .away button{background:none;border:0;color:#fff;font:16px Silkscreen,monospace;cursor:pointer;padding:4px 6px}
 .skins{width:100%;max-width:420px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.skins span{font:13px Silkscreen,monospace;margin-right:2px}
+.skins span{font:13px Silkscreen,monospace;margin-right:2px;flex-basis:100%;color:var(--muted)}
+.skins span b{color:var(--ink);font-weight:700}
 .skins button{width:36px;height:36px;border-radius:50%;border:3px solid var(--k);cursor:pointer;padding:0;box-shadow:0 3px 0 var(--k)}
-.skins button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+.skins button{position:relative;opacity:.8}
+.skins button[aria-pressed=true]{opacity:1;width:44px;height:44px;outline:3px solid var(--ink);outline-offset:3px}
+.skins button[data-s=midnight]::after{border-color:#fff!important}
+.skins button[aria-pressed=true]::after{content:"";position:absolute;left:50%;top:45%;width:8px;height:15px;border:solid var(--k);border-width:0 4px 4px 0;transform:translate(-50%,-50%) rotate(45deg)}
 .panel{width:100%;max-width:420px}
 .panel h2{font:700 20px/1.1 Silkscreen,monospace;margin:6px 0 10px}
 .panel p{margin:0 0 8px}
@@ -155,6 +164,7 @@ details li{margin-bottom:4px}
   </div>
 
   <div class="ctrl">
+    <div class="setlbl">Time speed</div>
     <div class="seg" role="group" aria-label="Time speed">
       <button id="spd1" aria-pressed="true">Real time</button>
       <button id="spd60" aria-pressed="false">Fast x60</button>
@@ -163,7 +173,7 @@ details li{margin-bottom:4px}
     <button class="pill" id="reset">Start over</button>
   </div>
 
-  <div class="skins" id="skins" role="group" aria-label="Casing colour"><span>Casing</span></div>
+  <div class="skins" id="skins" role="group" aria-label="Casing colour"><span>Casing: <b id="skinName">Coral</b></span></div>
 
   <section class="panel" aria-labelledby="apH"><h2 id="apH">App</h2>
     <p id="appStatus">Install Blobbit to play full screen and offline.</p>
@@ -616,14 +626,15 @@ function status(){
   return'Doing OK';
 }
 function fmtAge(m){m=Math.max(0,m);if(m<60)return Math.floor(m)+' min';if(m<1440)return Math.floor(m/60)+' hr';const d=Math.floor(m/1440);return d+(d===1?' day':' days')}
-function ui(){
+function muteUI(){$('mute').textContent=muted?'Sound: off':'Sound: on';$('mute').classList.toggle('on',!muted);$('mute').setAttribute('aria-pressed',!muted)}
+function ui(){muteUI();
   if(!S)return;
   for(const[k]of STATS){const v=S.stage==='egg'?0:S[k],n=Math.ceil(v/10),bar=$('b-'+k);
     [...bar.children].forEach((c,i)=>c.classList.toggle('on',i<n));bar.classList.toggle('low',S.stage!=='egg'&&S.stage!=='dead'&&v<25)}
   $('msg').textContent=status();
   $('iName').textContent=S.name;$('iStage').textContent=stageName(S);
   $('iDisc').textContent=S.stage==='egg'?'-':Math.round(S.disc)+'%';$('iMist').textContent=S.stage==='egg'?'-':S.mistakes;
-  $('mute').textContent=muted?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',muted);
+  muteUI();
   watchNeeds();
   $('iAge').textContent=S.stage==='egg'?'-':fmtAge((S.stage==='dead'?S.diedAt:S.age)-S.hatched);$('iWeight').textContent=S.stage==='egg'?'-':S.weight+' g'+(S.weight>=25?' chubby':'');
   {const c=myCode();if($('myCode').textContent!==(c||'Hatch your pet first'))$('myCode').textContent=c||'Hatch your pet first'}
@@ -653,10 +664,10 @@ function awaySummary(since,mins){if(mins<10||!S.log)return;const ev=S.log.filter
 const SKINS=[['coral','#ff5d73'],['mint','#7fdcb8'],['lilac','#bba4ff'],['lemon','#ffe066'],['clear','rgba(200,222,240,.7)'],['midnight','#3a2d68']];
 let skin='coral';try{skin=localStorage.getItem('blobbit-skin')||'coral'}catch(e){}
 function setSkin(k){skin=k;$('device').dataset.skin=k;try{localStorage.setItem('blobbit-skin',k)}catch(e){}
-  document.querySelectorAll('#skins button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k))}
+  document.querySelectorAll('#skins button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));$('skinName').textContent=k[0].toUpperCase()+k.slice(1)}
 $('skins').insertAdjacentHTML('beforeend',SKINS.map(([k,c])=>`<button data-s="${k}" aria-label="${k} casing" title="${k}" style="background:${c}"></button>`).join(''));
 $('skins').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setSkin(b.dataset.s);unlock();sfx('blip')}});
-setSkin(skin);
+setSkin(skin);muteUI();
 $('star').innerHTML=svgIcon(["...k...","..kyk..","kkyyykk","kyyyyyk",".kyyyk.","kyk.kyk","kk...kk"]);
 $('awayX').onclick=()=>{$('away').hidden=true};
 $('mute').onclick=()=>{muted=!muted;try{localStorage.setItem(MKEY,muted?'1':'0')}catch(e){}if(!muted){unlock();setTimeout(()=>sfx('blip'),50)}ui()};
