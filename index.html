@@ -61,7 +61,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Pixelify San
 @keyframes rise{from{transform:translateY(8px);opacity:0}15%{opacity:1;transform:translateY(0)}to{transform:translateY(-34px);opacity:0}}
 .lcd canvas{cursor:pointer}
 .btns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}
-.btns button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;color:var(--lab);font:12px Silkscreen,monospace;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btns button{text-align:center;line-height:1.25;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;color:var(--lab);font:12px Silkscreen,monospace;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .btns .cap{width:min(58px,100%);aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(circle at 34% 28%,#fff 0 16%,var(--btn) 46%,#efd9a6);border:3px solid var(--k);border-radius:50%;box-shadow:0 6px 0 var(--k),0 0 0 6px rgba(0,0,0,.12);transition:transform .06s,box-shadow .06s}
 .btns .cap svg{width:58%;height:58%}
 .btns button:active .cap{transform:translateY(6px);box-shadow:0 0 0 var(--k),0 0 0 6px rgba(0,0,0,.12)}
@@ -578,7 +578,7 @@ function renderBtns(){let b;
   else if(game&&game.type==='catch')b=[['cl','Left',ICON.left],['cr','Right',ICON.right]];
   else if(game)b=[['left','Left',ICON.left],['right','Right',ICON.right]];
   else if(talkMenu)b=[['scold','Scold',ICON.scold],['givein','Give in',ICON.givein],...(canPass()?[['pass','Pass on',SP.egg]]:[]),['back','Back',ICON.left]];
-  else b=[['feed','Feed',ICON.feed],['play','Play',ICON.play],['clean','Clean',ICON.clean],['heal','Heal',ICON.heal],['talk','Talk',ICON.talk],['light',S&&!S.lights?'Light on':'Light',ICON.light]];
+  else b=[['feed','Feed',ICON.feed],['play','Play',ICON.play],['clean','Clean',ICON.clean],['heal','Heal',ICON.heal],['talk','Talk',ICON.talk],['light',S&&!S.lights?'Turn light on':'Turn light off',ICON.light]];
   $('btns').style.gridTemplateColumns=`repeat(${b.length>4?3:b.length},minmax(0,1fr))`;
   $('btns').innerHTML=b.map(([id,l,ic])=>`<button data-a="${id}"><span class="cap">${svgIcon(ic)}</span>${l}</button>`).join('');
   ui()}
