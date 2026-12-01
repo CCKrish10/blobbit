@@ -205,7 +205,7 @@ details li{margin-bottom:4px}
     <p id="appStatus">Install Blobbit to play full screen and offline.</p>
     <div class="ctrl"><button class="pill" id="installBtn" hidden>Install app</button><button class="pill" id="alertBtn">Turn on alerts</button></div>
     <div class="note" id="appNote" aria-live="polite"></div>
-    <p class="note" id="appVer">App version: 20</p>
+    <p class="note" id="appVer">App version: 21</p>
   </section>
 
   <section class="panel" aria-labelledby="frH"><h2 id="frH">Friends</h2>
@@ -230,6 +230,7 @@ details li{margin-bottom:4px}
     <summary>How to look after it</summary>
     <ul>
       <li>Food, fun and energy drop all the time, and drop slower while it sleeps.</li>
+      <li>While it sleeps you can still clean up and give medicine without waking it.</li>
       <li>It goes to bed by itself from 10 pm to 7 am. Turn the light off so it sleeps well.</li>
       <li>Clean up droppings. A messy home, hunger and too many treats can make it sick, and only medicine cures that.</li>
       <li>If food or fun hit zero, or it stays sick, its health falls. At zero health it dies.</li>
@@ -395,8 +396,8 @@ function petW(){const k=S.stage==='adult'?(S.form||'adult'):S.stage;return SP[k]
 const ACT={
  feed(){openFeed()},
  play(){if(S.energy<15){play('shake');sfx('sad');return say('Too tired to play')}if(S.disc<30&&Math.random()<.25){play('shake');sfx('sad');return say('It refuses to play. Needs manners')}gameMenu=true;renderBtns()},
- clean(){if(!S.poop){play('shake');return say('Already clean')}play('clean',{old:S.poop});S.poop=0;S.happy=clamp(S.happy+3);bump('happy');say('Scrub scrub... clean!')},
- heal(){if(!S.sick){play('shake');return say("It isn't sick")}play('heal');S.sick=false;S.health=clamp(S.health+10);S.happy=clamp(S.happy-5);bump('health');setTimeout(()=>pop('+Health','#2e8f5a'),1200);say('Medicine! Yuck, but better')},
+ clean(){if(!S.poop){play('shake');return say('Already clean')}play('clean',{old:S.poop});S.poop=0;S.happy=clamp(S.happy+3);bump('happy');say(S.asleep?'Cleaned up quietly. Still asleep':'Scrub scrub... clean!')},
+ heal(){if(!S.sick){play('shake');return say("It isn't sick")}play('heal');S.sick=false;S.health=clamp(S.health+10);S.happy=clamp(S.happy-5);bump('health');setTimeout(()=>pop('+Health','#2e8f5a'),1200);say(S.asleep?'Medicine given. It sleeps on':'Medicine! Yuck, but better')},
  talk(){talkMenu=true;renderBtns()},
  light(){S.lights=!S.lights;if(!S.lights)play('yawn');else if(!S.asleep||S.energy>=30)play('wake');say(S.lights?'Light on':'Light off... yawn')},
 };
@@ -674,7 +675,7 @@ function ui(){muteUI();if(S&&!nameDirty&&$('nameIn').value!==S.name)petLook();
   {const c=myCode();if($('myCode').textContent!==(c||'Hatch your pet first'))$('myCode').textContent=c||'Hatch your pet first'}
   $('iGen').textContent='Gen '+S.gen;$('iTrait').textContent=S.trait||'None';$('iSnack').textContent=S.stage==='egg'?'-':S.snacks+' / 4';
   const off=S.stage==='egg'||S.stage==='dead';
-  document.querySelectorAll('#btns button').forEach(b=>{const a=b.dataset.a;b.disabled=(off&&a!=='egg')||(S.asleep&&a!=='light'&&!['left','right','back','cl','cr','m0','m1','m2'].includes(a))||(!!game&&game.type==='memory'&&/^m\d$/.test(a)&&game.phase!=='input')});
+  document.querySelectorAll('#btns button').forEach(b=>{const a=b.dataset.a;b.disabled=(off&&a!=='egg')||(S.asleep&&!['light','clean','heal','left','right','back','cl','cr','m0','m1','m2'].includes(a))||(!!game&&game.type==='memory'&&/^m\d$/.test(a)&&game.phase!=='input')});
   $('spd1').setAttribute('aria-pressed',S.speed===1);$('spd60').setAttribute('aria-pressed',S.speed===60);$('spdBadge').hidden=S.speed!==60;syncSegs();
   const ov=$('ov');
 }
