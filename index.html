@@ -1,0 +1,742 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff5d73"><meta name="description" content="A 90s-style pocket pet you hatch, feed and raise.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Blobbit"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>html,body{margin:0}:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Blobbit Pocket Pet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a toy, cheerful but compact
+   IDEA a 90s keychain handheld: plastic shell, green LCD, chunky buttons
+   PICTURE the LCD with the live pixel pet, drawn large at the top of the screen
+   COLOUR coral shell, plum bezel, LCD green, pastel pet colours; page ground lavender / deep plum at night
+   TYPE Silkscreen for the brand and labels + Pixelify Sans for text
+   LAYOUT one column: device fills the phone screen (LCD, stats, buttons), info and settings beneath */
+:root{color-scheme:light dark;--bg:light-dark(#efe4ff,#1b1326);--ink:light-dark(#2a1d3a,#f2e9ff);--muted:light-dark(#6b5a80,#b9a8d4);--shell:#ff5d73;--shell2:#e23f5a;--bez:#2d2140;--lcd:#b8d48b;--lcd2:#a6c47a;--btn:#fff4d6;--k:#1f2a1c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Pixelify Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:14px;padding-block:max(16px,env(safe-area-inset-top,0px)) 28px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.toy{position:relative;width:100%;max-width:400px;padding-top:34px}
+.device{--sh1:#ff8c9c;--sh2:#ff5d73;--sh3:#e23f5a;--rim:#b8304a;--lab:#fff;--dots:rgba(255,255,255,.22);--pcb:transparent;position:relative;width:100%;background:radial-gradient(70% 38% at 30% 12%,rgba(255,255,255,.5),transparent 70%),radial-gradient(circle,var(--dots) 0 1.5px,transparent 2.5px) 0 0/20px 20px,repeating-linear-gradient(90deg,var(--pcb) 0 2px,transparent 2px 38px),repeating-linear-gradient(0deg,var(--pcb) 0 2px,transparent 2px 46px),linear-gradient(155deg,var(--sh1),var(--sh2) 45%,var(--sh3));border-radius:50% 50% 44% 44%/24% 24% 30% 30%;padding:30px clamp(16px,6%,26px) 40px;box-shadow:inset 0 -12px 0 rgba(0,0,0,.13),inset 0 6px 0 rgba(255,255,255,.4),inset 0 0 0 2px rgba(255,255,255,.25),0 10px 0 var(--rim)}
+.device[data-skin=mint]{--sh1:#b4f0d8;--sh2:#7fdcb8;--sh3:#4fc497;--rim:#2f8f69;--lab:#14382a;--dots:rgba(255,255,255,.35)}
+.device[data-skin=lilac]{--sh1:#ddd0ff;--sh2:#bba4ff;--sh3:#9a7cf2;--rim:#6b4fcc;--lab:#24164d;--dots:rgba(255,255,255,.35)}
+.device[data-skin=lemon]{--sh1:#fff3b0;--sh2:#ffe066;--sh3:#f5c518;--rim:#c29312;--lab:#3d2c00;--dots:rgba(255,255,255,.45)}
+.device[data-skin=clear]{--sh1:rgba(240,248,255,.75);--sh2:rgba(200,222,240,.55);--sh3:rgba(160,190,215,.6);--rim:#8aa3bd;--lab:#1d2b3a;--dots:transparent;--pcb:rgba(40,140,90,.16)}
+.device[data-skin=midnight]{--sh1:#5a4b92;--sh2:#3a2d68;--sh3:#241b45;--rim:#120d24;--lab:#f2e9ff;--dots:rgba(255,255,255,.12)}
+.loop{position:absolute;top:0;left:50%;width:46px;height:46px;transform:translateX(-50%);pointer-events:none}
+.loop i{position:absolute;left:50%;top:0;width:34px;height:34px;transform:translateX(-50%);border-radius:50%;border:5px solid #c9ced6;box-shadow:inset 1px 1px 0 #fff,1px 2px 0 #7d8590}
+.loop b{position:absolute;left:50%;bottom:0;width:30px;height:24px;transform:translateX(-50%);border-radius:12px 12px 4px 4px;background:linear-gradient(var(--sh1),var(--sh2));box-shadow:inset 0 3px 0 rgba(255,255,255,.4)}
+.loop b::after{content:"";position:absolute;left:50%;top:5px;width:10px;height:10px;transform:translateX(-50%);border-radius:50%;background:var(--rim)}
+.brand{position:relative;width:fit-content;margin:0 auto 14px;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;background:#fff8e7;color:#2d2140;border-radius:8px;transform:rotate(-2.5deg);box-shadow:0 2px 0 rgba(0,0,0,.18);font-family:Silkscreen,monospace}
+.brand::after{content:"";position:absolute;right:0;bottom:0;width:14px;height:14px;border-radius:0 0 8px 0;background:linear-gradient(135deg,transparent 50%,#e4d6b4 50%)}
+.brand svg{width:22px;height:22px}
+.brand b{font-size:22px;line-height:1;letter-spacing:.02em}
+.brand span{font-size:13px;line-height:1;color:#7a5f99}
+.bezel{background:var(--bez);border-radius:18px;padding:12px;box-shadow:inset 0 3px 0 rgba(0,0,0,.4)}
+.lcd{position:relative;aspect-ratio:3/2;background:var(--lcd);border-radius:6px;overflow:hidden;box-shadow:inset 0 0 0 3px var(--lcd2)}
+.lcd canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.lcd::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.22) 0 18%,transparent 18% 100%);mix-blend-mode:screen}
+.lcd .grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(40,60,30,.10) 1px,transparent 1px) 0 0/calc(100%/48) 100%,linear-gradient(rgba(40,60,30,.10) 1px,transparent 1px) 0 0/100% calc(100%/32)}
+.msg{font-family:Silkscreen,monospace;color:#cfe7a8;font-size:13px;min-height:22px;padding-top:9px;text-align:center}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(184,212,139,.93);color:var(--k);padding:10px;text-align:center}
+.ov p{margin:0;font-family:Silkscreen,monospace;font-size:14px}
+.ov input{font:16px "Pixelify Sans",sans-serif;width:min(220px,90%);padding:6px 10px;border:3px solid var(--k);border-radius:6px;background:#eef7da;color:var(--k);text-align:center}
+.ov button,.pill{font:14px Silkscreen,monospace;padding:8px 14px;border:3px solid var(--k);border-radius:8px;background:var(--btn);color:var(--k);cursor:pointer;box-shadow:0 3px 0 var(--k)}
+.ov button:active,.pill:active{transform:translateY(3px);box-shadow:none}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:14px 4px 4px}
+.st{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px;color:var(--lab);font:13px Silkscreen,monospace}
+.bar{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;background:var(--bez);padding:3px;border-radius:4px}
+.bar i{height:9px;background:#5a4a70;border-radius:1px}
+.bar i.on{background:var(--c)}
+.bar.low i.on{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.bar.bump{animation:bump .45s ease-out}
+@keyframes bump{40%{transform:scale(1.1);box-shadow:0 0 0 2px #fff}}
+.pops{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pop{position:absolute;top:22%;font:700 15px Silkscreen,monospace;text-shadow:1px 1px 0 #fff,-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff;animation:rise 1.25s ease-out forwards;white-space:nowrap}
+@keyframes rise{from{transform:translateY(8px);opacity:0}15%{opacity:1;transform:translateY(0)}to{transform:translateY(-34px);opacity:0}}
+.lcd canvas{cursor:pointer}
+.btns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}
+.btns button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;color:var(--lab);font:12px Silkscreen,monospace;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btns .cap{width:min(58px,100%);aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(circle at 34% 28%,#fff 0 16%,var(--btn) 46%,#efd9a6);border:3px solid var(--k);border-radius:50%;box-shadow:0 6px 0 var(--k),0 0 0 6px rgba(0,0,0,.12);transition:transform .06s,box-shadow .06s}
+.btns .cap svg{width:58%;height:58%}
+.btns button:active .cap{transform:translateY(6px);box-shadow:0 0 0 var(--k),0 0 0 6px rgba(0,0,0,.12)}
+.btns button:focus-visible .cap{outline:3px solid var(--lab);outline-offset:2px}
+.btns button[disabled]{opacity:.45;cursor:default}
+.info{width:100%;max-width:420px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.info div{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:10px;padding:8px 4px}
+.info small{display:block;color:var(--muted);font-size:13px}
+.info b{font-weight:600;white-space:nowrap}
+.ctrl{width:100%;max-width:420px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+.ctrl .seg{grid-column:1/-1}
+.seg button{flex:1}
+.seg{display:flex;border:3px solid var(--k);border-radius:8px;overflow:hidden;box-shadow:0 3px 0 var(--k)}
+.seg button{font:13px Silkscreen,monospace;border:0;padding:8px 10px;background:var(--btn);color:var(--k);cursor:pointer}
+.seg button[aria-pressed=true]{background:#2d2140;color:#fff}
+details{width:100%;max-width:420px;color:var(--ink)}
+summary{cursor:pointer;font-family:Silkscreen,monospace;font-size:14px}
+details ul{padding-left:20px;margin:8px 0}
+details li{margin-bottom:4px}
+.away{width:100%;max-width:420px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;background:#2d2140;color:#f2e9ff;border-radius:14px;padding:12px 14px;box-shadow:0 4px 0 #b8304a}
+.away b{font-family:Silkscreen,monospace;font-size:13px;display:block;margin-bottom:2px;color:#ffd84a}
+.away button{background:none;border:0;color:#fff;font:16px Silkscreen,monospace;cursor:pointer;padding:4px 6px}
+.skins{width:100%;max-width:420px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.skins span{font:13px Silkscreen,monospace;margin-right:2px}
+.skins button{width:36px;height:36px;border-radius:50%;border:3px solid var(--k);cursor:pointer;padding:0;box-shadow:0 3px 0 var(--k)}
+.skins button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+.panel{width:100%;max-width:420px}
+.panel h2{font:700 20px/1.1 Silkscreen,monospace;margin:6px 0 10px}
+.panel p{margin:0 0 8px}
+.code{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.code output,.code input{font:15px ui-monospace,monospace;padding:9px 10px;border:3px solid var(--k);border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,var(--bg));color:var(--ink);overflow-wrap:anywhere;user-select:all;min-height:44px}
+.code input{font-size:16px;user-select:text;width:100%}
+.note{color:var(--muted);font-size:14px;min-height:20px;margin-top:6px}
+.book{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.card{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:12px;padding:10px 6px;text-align:center}
+.card svg{width:44px;height:44px;display:block;margin:0 auto 4px}
+.card b{display:block;font-weight:600;font-size:15px}
+.card small{color:var(--muted);font-size:13px}
+.dots{display:flex;justify-content:center;gap:3px;margin-top:4px;min-height:9px}
+.dots i{width:9px;height:9px;border-radius:50%;border:1px solid var(--k)}
+.fam{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.fam li{background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:10px;padding:8px 12px}
+.fam small{color:var(--muted);font-size:13px;display:block}
+.mem{width:100%;max-width:420px}
+.mem h2{font:700 20px/1.1 Silkscreen,monospace;margin:6px 0 10px}
+.mem .empty{color:var(--muted);margin:0}
+.graves{display:grid;gap:8px}
+.grave{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:12px;padding:10px 12px}
+.grave svg{width:34px;height:31px}
+.grave b{font-weight:600}
+.grave small{display:block;color:var(--muted);font-size:13px}
+@media(prefers-reduced-motion:reduce){.bar.low i.on,.bar.bump,.pop{animation:none}.pop{opacity:0}}
+</style>
+</head><body>
+
+
+<main class="wrap">
+  <div class="away" id="away" hidden><div><b>While you were away</b><span id="awayText"></span></div><button id="awayX" aria-label="Dismiss">x</button></div>
+  <div class="toy">
+  <div class="loop" aria-hidden="true"><i></i><b></b></div>
+  <div class="device" id="device">
+    <div class="brand"><span id="star"></span><b>BLOBBIT</b><span>pocket pet</span></div>
+    <div class="bezel">
+      <div class="lcd">
+        <canvas id="cv" width="48" height="32" aria-label="Your pet"></canvas>
+        <div class="grid"></div>
+        <div class="pops" id="pops"></div>
+        <form id="ov" class="ov" hidden>
+          <p id="ovText">A new egg! Name it:</p>
+          <input id="petName" maxlength="10" autocomplete="off" value="Mochi">
+          <button type="submit" id="ovBtn">Start</button>
+        </form>
+      </div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="btns" id="btns"></div>
+  </div>
+  </div>
+
+  <div class="info">
+    <div><small>Name</small><b id="iName">-</b></div>
+    <div><small>Stage</small><b id="iStage">-</b></div>
+    <div><small>Age</small><b id="iAge">-</b></div>
+    <div><small>Weight</small><b id="iWeight">-</b></div>
+    <div><small>Manners</small><b id="iDisc">-</b></div>
+    <div><small>Care slips</small><b id="iMist">-</b></div>
+    <div><small>Generation</small><b id="iGen">-</b></div>
+    <div><small>Trait</small><b id="iTrait">-</b></div>
+    <div><small>Snacks</small><b id="iSnack">-</b></div>
+  </div>
+
+  <div class="ctrl">
+    <div class="seg" role="group" aria-label="Time speed">
+      <button id="spd1" aria-pressed="true">Real time</button>
+      <button id="spd60" aria-pressed="false">Fast x60</button>
+    </div>
+    <button class="pill" id="mute" aria-pressed="false">Sound on</button>
+    <button class="pill" id="reset">Start over</button>
+  </div>
+
+  <div class="skins" id="skins" role="group" aria-label="Casing colour"><span>Casing</span></div>
+
+  <section class="panel" aria-labelledby="apH"><h2 id="apH">App</h2>
+    <p id="appStatus">Install Blobbit to play full screen and offline.</p>
+    <div class="ctrl"><button class="pill" id="installBtn" hidden>Install app</button><button class="pill" id="alertBtn">Turn on alerts</button></div>
+    <div class="note" id="appNote" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="frH"><h2 id="frH">Friends</h2>
+    <p>Send your code to a friend. When they enter it, your pet visits their screen, and theirs can visit yours.</p>
+    <div class="code"><output id="myCode">-</output><button class="pill" id="copyCode">Copy</button></div>
+    <div class="code" style="margin-top:10px"><input id="friendCode" placeholder="Paste a friend's code" autocomplete="off" aria-label="Friend's code"><button class="pill" id="invite">Invite</button></div>
+    <div class="note" id="frNote" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="bkH"><h2 id="bkH">Pet book</h2><p id="bkCount"></p><div class="book" id="book"></div><ul class="fam" id="fam"></ul></section>
+
+  <section class="panel" aria-labelledby="bkpH"><h2 id="bkpH">Move your pet</h2>
+    <p>Copy a save code here and load it on another device or in the app version to bring your pet, book and memorial along.</p>
+    <div class="code"><input id="saveOut" readonly placeholder="Tap Make code" aria-label="Your save code"><button class="pill" id="saveMake">Make code</button></div>
+    <div class="code" style="margin-top:10px"><input id="saveIn" placeholder="Paste a save code" autocomplete="off" aria-label="Save code to load"><button class="pill" id="saveLoad">Load</button></div>
+    <div class="note" id="saveNote" aria-live="polite"></div>
+  </section>
+
+  <section class="mem" aria-labelledby="memH"><h2 id="memH">Memorial</h2><div class="graves" id="graves"></div></section>
+
+  <details>
+    <summary>How to look after it</summary>
+    <ul>
+      <li>Food, fun and energy drop all the time, and drop slower while it sleeps.</li>
+      <li>It goes to bed by itself from 10 pm to 7 am. Turn the light off so it sleeps well.</li>
+      <li>Clean up droppings. A messy home, hunger and too many treats can make it sick, and only medicine cures that.</li>
+      <li>If food or fun hit zero, or it stays sick, its health falls. At zero health it dies.</li>
+      <li>It grows: egg, blob, sprout, teen, then a grown creature. Good care decides which grown form you get.</li>
+      <li>Tap the pet to give it a pat.</li>
+      <li>Its body shows how fed it is: skinny when the food bar is low, round when it's full, and extra chunky over 25 g.</li>
+      <li>Meals fill it up. Snacks make it happy, but 4 snacks close together give it a tummy ache, and over 25 g it gets chubby and tires faster.</li>
+      <li>Play has three games: Guess (which way it turns), Catch (move with Left and Right or tap the screen sides) and Memory (repeat the pattern).</li>
+      <li>Once grown for 2 days and healthy, it can pass on through Talk. It leaves an egg that keeps its colour and gets a trait from its form.</li>
+      <li>Sometimes it calls for you when nothing is wrong. Use Talk: Scold it to teach manners, or Give in to spoil it. Scolding it for nothing upsets it, and ignoring a call makes it sulk.</li>
+      <li>With bad manners it may refuse meals and games.</li>
+      <li>Grown forms: a Sparkwing for excellent care and good manners, a Blobbit for decent care, a Grumblob after many care slips.</li>
+      <li>It beeps when it needs you while this page is open. A web page can't send phone alerts once it's closed, so check in.</li>
+      <li>Progress saves on this device. Fast x60 turns one real minute into one game hour, also while the page is closed.</li>
+    </ul>
+  </details>
+</main>
+
+<script>
+{
+const K='#1f2a1c';
+const SKY={dawn:{bg:'#c6d48e',gr:'#b0c47c'},day:{bg:'#b8d48b',gr:'#a6c47a'},dusk:{bg:'#c4c98a',gr:'#adb579'},night:{bg:'#9fb98f',gr:'#8ea87e'}};
+const PALS=[{b:'#6cd4a4',l:'#b8f0d4',d:'#3a9c76'},{b:'#ff9e7a',l:'#ffd0bc',d:'#d9664a'},{b:'#b39cff',l:'#ddd2ff',d:'#7c63d6'},{b:'#7cc4ff',l:'#c9e8ff',d:'#3f8fd1'}];
+const BASE={k:K,w:'#ffffff',p:'#ff6f91',c:'#fff3d6',e:K,f:'#ffffff',r:'#ff4d6d',y:'#ffd84a',o:'#8b5a2b',g:'#c7ccd1',s:'#ffb3c6'};
+const SP={
+ egg:["....kkkk....","...kwwwwk...","..kwwwwwwk..",".kwwbbwwwwk.",".kwbbbbwwwk.","kwwwbbwwwwwk","kwwwwwwwbbwk","kwwwwwwbbbbk","kwbbwwwwbbwk","kbbbbwwwwwdk","kwbbwwwwwwdk",".kwwwwwwwdk.","..kwwwwddk..","...kkkkkk..."],
+ baby:["....kkkk....","..kkbbbbkk..",".kblbbbbbbk.",".klbbbbbbbk.","kbbebbbbebbk","kbbebbbbebbk","kbpbbkkbbpbk","kbbbbbbbbbdk",".kkkkkkkkkk."],
+ child:["....kk....kk....","...kbbk..kbbk...","...kbbbkkbbbk...","..kbblbbbbbbbk..","..kblbbbbbbbbk..",".kbbbebbbbebbbk.",".kbbbebbbbebbbk.",".kbpbbbkkbbbpbk.",".kbbbbbbbbbbbdk.","..kbbbbbbbbbdk..","...kbbkkkkbbk...","...kkk....kkk..."],
+ teen:["..k..........k..","..kk........kk..","..kbk.kkkk.kbk..","..kbbkbbbbkbbk..","..kbbbbbbbbbbk..",".kblbbbbbbbbbbk.",".kbbfebbbbfebbk.",".kbbeebbbbeebbk.","kkbpbbbkkbbbpbkk","kbkbbbbbbbbbbkbk",".kkbbbbbbbbbbkk.","..kdbbbbbbbbdk..","...kbbkkkkbbk...","...kkk....kkk..."],
+ adult:[".kk..........kk.","kyyk........kyyk",".kkkkkkkkkkkkkk.",".kbbbbbbbbbbbbk.","kbblbbbbbbbbbbbk","kblbbbbbbbbbbbbk","kbbfeebbbbfeebbk","kbbeeebbbbeeebbk","kbbbbbbkkbbbbbbk",".kbbbbbbbbbbbbk.","..kbbcccccccbk..",".kkbccccccccbkk.","kbkbccccccccbkbk",".kkbbccccccbbkk.","..kbbbkkkkbbbk..","..kkkk....kkkk.."],
+ grump:[".kk..........kk.","kyyk........kyyk",".kkkkkkkkkkkkkk.",".kbbbbbbbbbbbbk.","kbblbbbbbbbbbbbk","kbekbbbbbbbbkebk","kbbeebbbbbbeebbk","kbbeebbbbbbeebbk","kbbbbbkkkkbbbbbk",".kbbbbkbbkbbbbk.","..kbbcccccccbk..",".kkbccccccccbkk.","kbkbccccccccbkbk",".kkbbccccccbbkk.","..kbbbkkkkbbbk..","..kkkk....kkkk.."],
+ grave:["...kkkk...","..kggggk..",".kggkkggk.",".kgkkkkgk.",".kggkkggk.",".kggkkggk.",".kggggggk.",".kggggggk.","kkkkkkkkkk"],
+ ghost:["..kkkk..",".kwwwwk.","kwekkewk","kwwwwwwk","kwwkkwwk","kwwwwwwk","kwkwwkwk",".k.kk.k."],
+ poop:["..k...",".kok..",".kook.","kooook","kkkkkk"],
+ meal:["..k..k..",".wwwwww.","wwwwwwww","kkkkkkkk",".krrrrk.","..krrk.."],
+ treat:["...r...","..sss..",".sssss.","kykyyyk",".kyyyk.","..kkk.."],
+ heart:[".rr.rr.","rrrrrrr","rrrrrrr",".rrrrr.","..rrr..","...r..."],
+ skull:[".kkk.","kwkwk","kkkkk",".k.k."],
+ z:["kkk","..k",".k.","kkk"],
+ bang:["r","r","r",".","r"],
+ arrowL:[".k..","kk..","kkkk","kk..",".k.."],
+ salad:["..v.v...",".vvvvvv.","vvrvvvrv","kkkkkkkk",".kwwwwk.","..kkkk.."],
+ candy:["k.....k","kkrrrkk",".rwrrr.","kkrrrkk","k.....k"],
+ apple:["..k..",".rrr.","rrwrr","rrrrr",".rrr."],
+ rock:[".kkk.","kgggk","kgkgk",".kkk."],
+ star:["...y...","..yyy..","yyyyyyy",".yyyyy.","..yyy..",".yy.yy.","yy...yy"],
+ note:["...kkk.","...k.kk","...k...","...k...",".kkk...","kkkk...",".kk...."],
+ sun:[".nnn.","nnnnn","nnnnn","nnnnn",".nnn."],
+ moon:[".mm.","m...","m...",".mm."],
+ cloud:["..ww...",".wwwww.","wwwwwww"],
+ storm:[".kkk...","kgggkk.","kgggggk",".kkkkk.","..y..y.",".y..y.."],
+ bowl:["k...k",".kkk.",".www.","kkkkk",".krk."],
+ sweat:[".u.","uuu","uuu",".u."],
+ bigheart:[".rr.rr.","rsrrrrr","rrrrrrr",".rrrrr.","..rrr..","...r..."],
+ wing:["......kkkk......",".....kyyyyk.....","....kkbbbbkk....","...kbbbbbbbbk...","..kblbbbbbbbbk..","k.kbfebbbbfebk.k","k.kbeebbbbeebk.k","klkbbbbkkbbbbklk","kllkbbbbbbbbkllk","kllkbccccccbkllk",".klkbccccccbklk.","..kkbccccccbkk..","...kbbccccbbk...","...kbbbbbbbbk...","...kbkkkkkkbk...","..kyyk....kyyk.."],
+};
+const ICON={
+ feed:["....k..","...k...",".kkkkk.","krrrwrk","krrrrrk",".krrrk.","..kkk.."],
+ play:["..kkk..",".kwwwk.","kwrrrwk","krrrrrk","kwrrrwk",".kwwwk.","..kkk.."],
+ clean:["...k...","..kyk..","kkyyykk","kyyyyyk","kkyyykk","..kyk..","...k..."],
+ heal:["..kkk..","..krk..","kkkrkkk","krrrrrk","kkkrkkk","..krk..","..kkk.."],
+ light:["..kkk..",".kyyyk.","kyyyyyk","kyyyyyk",".kyyyk.","..kkk..","..kkk.."],
+ left:["...k...","..kk...",".kkkkkk","kkkkkkk",".kkkkkk","..kk...","...k..."],
+ right:["...k...","...kk..","kkkkkk.","kkkkkkk","kkkkkk.","...kk..","...k..."],
+ talk:["kkkkkkk","kwwwwwk","kwkwkwk","kwwwwwk","kkkkkkk",".kk....","k......"],
+ scold:["..kkk..","..krk..","..krk..","..krk..","..kkk..","..krk..","..kkk.."],
+ givein:[".rr.rr.","rrrrrrr","rrrrrrr",".rrrrr.","..rrr..","...r..."],
+};
+const STAGES={egg:'Egg',baby:'Blob',child:'Sprout',teen:'Teen',adult:'Grown',dead:'Gone'};
+const FORMS={wing:'Sparkwing',adult:'Blobbit',grump:'Grumblob'};
+const CAUSE={sick:'Illness',hunger:'Hunger',lonely:'Loneliness',dirty:'A dirty home'};
+function stageName(s){return s.stage==='adult'?FORMS[s.form||'adult']:STAGES[s.stage]}
+const GKEY='blobbit-graves',MKEY='blobbit-mute',DKEY='blobbit-dex',FKEY='blobbit-family';
+const FOODS={rice:{n:'Rice',a:'meal',food:25,fun:0,g:1,spr:'meal'},salad:{n:'Salad',a:'meal',food:15,fun:0,g:0,hp:5,spr:'salad'},cake:{n:'Cake',a:'treat',food:5,fun:15,g:3,spr:'treat'},candy:{n:'Candy',a:'treat',food:0,fun:10,g:1,spr:'candy'}};
+const TRAITS={wing:['Sunny','fun drains slower'],adult:['Hardy','gets sick less'],grump:['Tough','loses health slower']};
+const DEX=[['baby','Blob'],['child','Sprout'],['teen','Teen'],['wing','Sparkwing'],['adult','Blobbit'],['grump','Grumblob']];
+const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function dexAdd(s){const k=s.stage==='adult'?(s.form||'adult'):s.stage;if(!DEX.some(d=>d[0]===k))return;const d=jget(DKEY,{});d[k]=d[k]||[];if(!d[k].includes(s.pal)){d[k].push(s.pal);jset(DKEY,d);setTimeout(renderBook)}}
+const ROMAN=['','','II','III','IV','V','VI','VII','VIII','IX','X'];
+function graves(){try{return JSON.parse(localStorage.getItem(GKEY)||'[]')}catch(e){return[]}}
+function addGrave(s){const g=graves();const d=s.dmg||{};const c=Object.keys(d).sort((a,b)=>d[b]-d[a])[0];
+  g.unshift({name:s.name,stage:s.lastStage==='adult'?FORMS[s.form||'adult']:(STAGES[s.lastStage]||'Blob'),age:s.diedAt-s.hatched,cause:CAUSE[c]||'Neglect',date:s.clock});
+  try{localStorage.setItem(GKEY,JSON.stringify(g.slice(0,30)))}catch(e){}}
+function logE(s,m){(s.log=s.log||[]).push({m,at:s.clock});if(s.log.length>40)s.log.shift()}
+// ---------- sound
+let AC=null,muted=false;try{muted=localStorage.getItem(MKEY)==='1'}catch(e){}
+const TUNES={blip:[[880,.04]],eat:[[300,.06],[0,.06],[300,.06],[0,.06],[300,.06]],happy:[[660,.08],[880,.08],[1320,.14]],sad:[[440,.12],[330,.22]],
+ alarm:[[1000,.1],[0,.08],[1000,.1],[0,.08],[1000,.1]],hatch:[[523,.1],[659,.1],[784,.1],[1047,.26]],die:[[392,.26],[330,.26],[262,.55]],yuck:[[200,.15],[150,.22]],clean:[[1200,.04],[1500,.04],[1800,.07]],scold:[[180,.08],[0,.05],[180,.14]]};
+function unlock(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{})}
+function sfx(n){if(muted||!AC||AC.state!=='running')return;let t=AC.currentTime+.01;
+  for(const[f,d]of TUNES[n]||[]){if(f){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.setValueAtTime(0,t+d*.9);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}t+=d}}
+document.addEventListener('pointerdown',unlock,{passive:true});document.addEventListener('keydown',unlock);
+const GROW={baby:60,child:1440,teen:4320}; // game minutes since hatch before next stage
+const KEY='blobbit-v1';
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const clamp=v=>Math.max(0,Math.min(100,v));
+let S=null,toast=null,game=null,frame=0,px=18,pdir=1;
+
+function fresh(name){const now=Date.now();return{v:1,name:name||'Mochi',stage:'egg',age:0,hatched:0,hunger:80,happy:80,energy:90,health:100,weight:5,poop:0,poopT:0,sick:false,asleep:false,lights:true,mistakes:0,needT:0,disc:50,call:0,dmg:{},log:[],snacks:0,snackT:0,gen:1,trait:null,visits:{},pal:Math.floor(Math.random()*4),last:now,clock:now,acc:0,speed:1,diedAt:0}}
+function save(){if(!S)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1){j.disc??=50;j.call??=0;j.dmg??={};j.log??=[];j.snacks??=0;j.snackT??=0;j.gen??=1;j.trait??=null;j.visits??={};return j}}catch(e){}return null}
+
+function step(s){
+  s.clock+=60000;s.age++;
+  if(s.stage==='egg'){if(s.age>=2){s.stage='baby';s.hatched=s.age;say('It hatched!');play('hatch');logE(s,'hatched');dexAdd(s)}return}
+  const h=new Date(s.clock).getHours(),bed=h>=22||h<7;
+  const was=s.asleep;
+  if(!s.asleep&&(bed||s.energy<=5||(!s.lights&&s.energy<95)))s.asleep=true;
+  else if(s.asleep&&!bed&&(s.energy>=100||(s.lights&&s.energy>=30)))s.asleep=false;
+  if(s.asleep!==was)logE(s,s.asleep?'fell asleep':'woke up');
+  const a=s.asleep;const h0=s.hunger,f0=s.happy;
+  s.hunger-=(a?3:8)/60;s.happy-=(a?2:6)*(s.trait==='Sunny'?.75:1)/60;s.energy+=a?25/60:-(s.weight>=25?10:7)/60;
+  if(s.snacks>0&&++s.snackT>=120){s.snackT=0;s.snacks--}
+  if(a&&s.lights)s.happy-=5/60;
+  if(!a&&++s.poopT>=180){s.poopT=0;if(s.poop<4){s.poop++;logE(s,'made a mess')}}
+  if(h0>=20&&s.hunger<20)logE(s,'got hungry');if(f0>=20&&s.happy<20)logE(s,'got bored');
+  if(!a&&!s.call&&!s.sick&&Math.random()<(s.disc>=80?.0015:.004)){s.call=s.age;logE(s,'called for attention')}
+  if(s.call&&s.age-s.call>=30){s.call=0;s.disc=clamp(s.disc-10);logE(s,'sulked after its call was ignored')}
+  if(!s.sick){let p=.0002+s.poop*.0006;if(s.hunger<10)p+=.001;if(s.weight>22)p+=.0008;if(s.trait==='Hardy')p/=2;if(Math.random()<p){s.sick=true;logE(s,'got sick')}}
+  let d=0;const D=s.dmg;if(s.sick){d-=8;D.sick=(D.sick||0)+8}if(s.hunger<=0){d-=10;D.hunger=(D.hunger||0)+10}if(s.happy<=0){d-=5;D.lonely=(D.lonely||0)+5}if(s.poop>=3){d-=3;D.dirty=(D.dirty||0)+3}
+  if(!d&&s.hunger>40&&s.happy>40)d=4;
+  if(d<0&&s.trait==='Tough')d*=.75;
+  s.health+=d/60;
+  const need=s.hunger<=0||s.happy<=0||s.sick||s.poop>=3;
+  s.needT=need?s.needT+1:0;if(s.needT===30)s.mistakes++;
+  for(const k of['hunger','happy','energy','health'])s[k]=clamp(s[k]);
+  const g=s.age-s.hatched;
+  if(s.stage==='baby'&&g>=GROW.baby)grow(s,'child');
+  else if(s.stage==='child'&&g>=GROW.child)grow(s,'teen');
+  else if(s.stage==='teen'&&g>=GROW.teen){s.form=s.mistakes<=1&&s.disc>=60?'wing':s.mistakes<=3?'adult':'grump';grow(s,'adult')}
+  if(s.health<=0){s.lastStage=s.stage;s.stage='dead';s.call=0;s.diedAt=s.age;s.asleep=false;game=null;feedMenu=false;talkMenu=false;gameMenu=false;visitor=null;addGrave(s);logE(s,'passed away');sfx('die');setTimeout(()=>{renderBtns();renderGraves()})}
+}
+function grow(s,to){const from=s.stage;s.stage=to;const nm=to==='adult'?'a '+FORMS[s.form]:'a '+STAGES[to].toLowerCase();say('It grew into '+nm+'!');play('grow',{from});logE(s,'grew into '+nm);dexAdd(s)}
+function advance(){
+  if(!S||S.stage==='dead')return;
+  const now=Date.now();let m=(now-S.last)*S.speed/60000+S.acc;S.last=now;
+  m=Math.min(m,20160);let n=Math.floor(m);S.acc=m-n;
+  while(n-->0&&S.stage!=='dead')step(S);
+}
+function say(t){toast={t,until:Date.now()+2600}}
+
+// ---------- reactions
+const LEN={meal:40,treat:48,full:14,shake:12,clean:32,heal:32,pat:14,stir:8,yawn:14,wake:10,win:14,lose:14,party:32,hop:10,hatch:26,grow:40,poke:8};
+const MINI={heart:["r.r","rrr",".r."],note:["..kk","..k.","kkk.","kk.."],spark:[".y.","yyy",".y."],bubble:[".w.","w.w",".w."],plus:[".v.","vvv",".v."],drop:["u","u"],pill:[".kkkk.","krrwwk",".kkkk."],sponge:[".kkkkk.","kyyyyyk","kyyyyyk",".kkkkk."]};
+const JUMP=[-1,-3,-4,-4,-3,-1,0];
+let act=null,parts=[],petCD=0;
+const SND={meal:'eat',treat:'eat',full:'sad',shake:'sad',clean:'clean',heal:'yuck',pat:'blip',win:'happy',lose:'sad',party:'happy',hop:'happy',hatch:'hatch',grow:'hatch',poke:'blip',wake:'blip'};
+function play(t,o={}){act={t,f:0,len:LEN[t]||12,...o};if(SND[t]&&!(t==='shake'))sfx(SND[t])}
+function burst(s,n,x,y,o={}){for(let i=0;i<n;i++)parts.push({x:x+(Math.random()*6-3),y:y+(Math.random()*2-1),vx:(Math.random()-.5)*(o.spread??1.4),vy:o.vy??(-.5-Math.random()*.6),g:o.g??.03,life:o.life??14,s,c:o.c&&o.c[i%o.c.length]})}
+function pop(txt,col){const el=document.createElement('span');el.className='pop';el.textContent=txt;el.style.color=col||K;el.style.left=(20+Math.random()*40)+'%';$('pops').appendChild(el);setTimeout(()=>el.remove(),1300)}
+function bump(k){const b=$('b-'+k);if(!b)return;b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+function petW(){const k=S.stage==='adult'?(S.form||'adult'):S.stage;return SP[k]?SP[k][0].length+bodyDelta():12}
+
+// ---------- actions
+const ACT={
+ feed(){openFeed()},
+ play(){if(S.energy<15){play('shake');sfx('sad');return say('Too tired to play')}if(S.disc<30&&Math.random()<.25){play('shake');sfx('sad');return say('It refuses to play. Needs manners')}gameMenu=true;renderBtns()},
+ clean(){if(!S.poop){play('shake');return say('Already clean')}play('clean',{old:S.poop});S.poop=0;S.happy=clamp(S.happy+3);bump('happy');say('Scrub scrub... clean!')},
+ heal(){if(!S.sick){play('shake');return say("It isn't sick")}play('heal');S.sick=false;S.health=clamp(S.health+10);S.happy=clamp(S.happy-5);bump('health');setTimeout(()=>pop('+Health','#2e8f5a'),1200);say('Medicine! Yuck, but better')},
+ talk(){talkMenu=true;renderBtns()},
+ light(){S.lights=!S.lights;if(!S.lights)play('yawn');else if(!S.asleep||S.energy>=30)play('wake');say(S.lights?'Light on':'Light off... yawn')},
+};
+let feedMenu=false,talkMenu=false,gameMenu=false,visitor=null;
+function scold(){talkMenu=false;
+  if(S.call){S.call=0;S.disc=clamp(S.disc+25);S.happy=clamp(S.happy-3);play('shake');sfx('scold');pop('+Manners','#6b3fd6');say('It settles down. Manners up!')}
+  else{S.happy=clamp(S.happy-15);S.mistakes++;bump('happy');play('lose');sfx('sad');say("It didn't do anything wrong! It's upset")}
+  renderBtns();save();ui()}
+function giveIn(){talkMenu=false;
+  if(S.call){S.call=0;S.happy=clamp(S.happy+10);S.disc=clamp(S.disc-10);bump('happy');play('pat');sfx('happy');say('Spoiled! It got its way')}
+  else{S.happy=clamp(S.happy+3);bump('happy');play('pat');sfx('happy');say('A nice little chat')}
+  renderBtns();save();ui()}
+function openFeed(){feedMenu=true;renderBtns()}
+function doFeed(id){feedMenu=false;const F=FOODS[id],kind=F.a,w=petW(),fx=px+w+9<=46?px+w+1:Math.max(0,px-9);
+  if(kind==='meal'&&S.hunger>=95){play('full');sfx('sad');say('Too full for a meal!');renderBtns();return}
+  if(kind==='meal'&&S.disc<30&&Math.random()<.35){play('full');sfx('sad');say('It refuses the meal! Needs manners');renderBtns();return}
+  S.hunger=clamp(S.hunger+F.food);S.happy=clamp(S.happy+F.fun);S.weight+=F.g;if(F.hp)S.health=clamp(S.health+F.hp);
+  if(F.food)bump('hunger');if(F.fun)bump('happy');if(F.hp)bump('health');
+  if(kind==='meal'){pop(F.hp?'+Health':'+Food',F.hp?'#2e8f5a':'#c4502e');say(F.hp?'Crunchy greens. Healthy!':'Munch munch...')}
+  else{S.snacks++;S.snackT=0;pop('+Fun','#a07800');
+    if(S.snacks>=4){S.happy=clamp(S.happy-8);if(Math.random()<.5&&!S.sick){S.sick=true;logE(S,'got a tummy ache from snacks')}say('Too many snacks! Tummy ache...')}
+    else say(S.snacks===3?'Yum! But that is a lot of snacks':'A sweet treat!')}
+  play(kind,{fx,food:SP[F.spr]});renderBtns();save();ui()}
+function startGame(t){gameMenu=false;act=null;
+  if(t==='guess')game={type:'guess',round:0,wins:0,pick:null,res:null,t:0};
+  if(t==='catch'){game={type:'catch',f:0,dur:200,score:0,items:[]};px=18;say('Catch the apples, dodge the rocks!')}
+  if(t==='memory'){game={type:'memory',seq:[0,1,2].sort(()=>Math.random()-.5).slice(0,2),phase:'show',i:0,f:0,score:0,lit:-1};say('Watch closely...')}
+  renderBtns()}
+function catchMove(d){if(game&&game.type==='catch'){pdir=d;px=Math.max(1,Math.min(46-petW(),px+d*4))}}
+function memPress(n){const g=game;if(!g||g.type!=='memory'||g.phase!=='input')return;g.lit=n;g.litT=4;
+  if(g.seq[g.i]!==n){sfx('sad');play('lose');return endMemory()}
+  g.i++;sfx('blip');if(g.i>=g.seq.length){g.score=g.seq.length;sfx('happy');play('win');say('Correct! '+g.score+' in a row');
+    if(g.seq.length>=7)return endMemory();g.seq.push(Math.floor(Math.random()*3));g.phase='wait';g.f=0;g.i=0;renderBtns()}}
+function endMemory(){const sc=game.score;game=null;S.happy=clamp(S.happy+6+sc*5);S.energy=clamp(S.energy-6);bump('happy');bump('energy');pop('+Fun','#a07800');
+  say(sc>=5?'Amazing memory! '+sc+' in a row':'Remembered '+sc+' in a row');play(sc>=5?'party':'hop');renderBtns();save();ui()}
+function endCatch(){if(!game||game.type!=='catch')return;const sc=game.score;game=null;S.happy=clamp(S.happy+5+sc*3);S.energy=clamp(S.energy-10);S.weight=Math.max(3,S.weight-1);bump('happy');bump('energy');pop('+Fun','#a07800');
+  say('Caught '+sc+' apple'+(sc===1?'':'s')+'!');play(sc>=8?'party':'hop');renderBtns();save();ui()}
+function passOn(){talkMenu=false;const P=S,base=P.name.replace(/ [IVX]+$/,''),g=P.gen+1;
+  const fam=jget(FKEY,[]);fam.unshift({name:P.name,form:P.form||'adult',pal:P.pal,gen:P.gen,trait:P.trait,age:P.age-P.hatched,date:P.clock});jset(FKEY,fam.slice(0,40));
+  const n=fresh((base+' '+(ROMAN[g]||g)).slice(0,14));n.pal=P.pal;n.gen=g;n.trait=TRAITS[P.form||'adult'][0];n.speed=P.speed;if(n.trait==='Tough')n.disc=40;
+  S=n;px=18;act=null;sfx('hatch');say(P.name+' waves goodbye. An egg remains!');save();renderBtns();renderBook()}
+function canPass(){return S&&S.stage==='adult'&&S.health>=50&&!S.sick&&(S.age-S.hatched-GROW.teen)>=2880}
+function guess(dir){if(!game||game.type!=='guess'||game.res)return;
+  const go=Math.random()<.5?'left':'right';game.pick=dir;game.res=go;game.t=6;
+  if(go===dir){game.wins++;say('Got it!');play('win')}else{say('Nope!');play('lose')}
+  pdir=go==='left'?-1:1;
+}
+function endGame(){const w=game.wins;game=null;S.happy=clamp(S.happy+6+w*8);S.energy=clamp(S.energy-8);S.weight=Math.max(3,S.weight-1);bump('happy');bump('energy');pop('+Fun','#a07800');
+  say(w>=3?'Great game! '+w+'/5':'Fun! '+w+'/5');play(w>=3?'party':'hop');renderBtns();save();ui()}
+function tapPet(e){if(game&&game.type==='catch'&&e){const rc=$('cv').getBoundingClientRect();return catchMove(e.clientX<rc.left+rc.width/2?-1:1)}if(!S||game)return;buzz();
+  if(S.stage==='egg'){play('poke');return say('Wobble wobble')}
+  if(S.stage==='dead')return;
+  if(S.asleep){play('stir');return say('Shh... sleeping')}
+  if(S.sick){play('shake');return say('Not feeling well...')}
+  play('pat');burst(MINI.heart,2,px+petW()/2,10);
+  if(Date.now()>petCD){petCD=Date.now()+4000;S.happy=clamp(S.happy+2);bump('happy')}
+  say(['Hehe!','That tickles!','Again!','*purr*'][Math.floor(Math.random()*4)])}
+
+// ---------- drawing
+function pal(){const p=PALS[S?S.pal:0];let x={...BASE,...p};
+  if(S&&S.form==='grump'&&S.stage==='adult')x={...x,b:mix(p.b,'#8a8a8a'),l:mix(p.l,'#bbbbbb'),d:mix(p.d,'#666666')};
+  if(S&&S.stage==='egg')x.d='#e0cfa8';return x}
+function mix(a,b){const h=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16));const A=h(a),B=h(b);return'#'+A.map((v,i)=>Math.round(v*.55+B[i]*.45).toString(16).padStart(2,'0')).join('')}
+function spr(rows,x,y,p,o={}){const w=rows[0].length;x=Math.round(x);y=Math.round(y);
+  rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){let c=r[i];if(c==='.')continue;
+    if(o.lift&&j===rows.length-1&&((o.lift==='L')===(i<w/2)))continue;
+    if(o.sleep&&(c==='e'||c==='f'))c='d';
+    let col=p[c]||K;if(o.dim)col=mix(col,'#22301f');
+    ctx.fillStyle=col;ctx.fillRect(x+(o.flip?w-1-i:i),y+j,1,1)}})}
+function svgIcon(rows){const p={...BASE,...PALS[0]};let r='';rows.forEach((row,j)=>{[...row].forEach((c,i)=>{if(c!=='.')r+=`<rect x="${i}" y="${j}" width="1.04" height="1.04" fill="${p[c]||K}"/>`})});
+  return`<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
+const FACE={};
+const SHP={};
+function shaped(key,d){const id=key+':'+d;if(SHP[id])return SHP[id];let rows=SP[key];
+  if(d<0){const w=rows[0].length,a=Math.floor(w/2)-2,b=Math.floor(w/2)+1;rows=rows.map(r=>r.slice(0,a)+r.slice(a+1,b)+r.slice(b+1))}
+  else for(let k=0;k<d/2;k++){const W=rows[0].length,A=Math.floor(W/2)-2,B=Math.floor(W/2)+1;rows=rows.map(r=>r.slice(0,A+1)+r[A]+r.slice(A+1,B)+r[B]+r.slice(B))}
+  return SHP[id]=rows}
+function bodyDelta(){if(!S||S.stage==='egg'||S.stage==='dead')return 0;let d=S.hunger<30?-2:S.hunger>=80?2:0;if(S.weight>=25)d+=2;return d}
+function faceOf(key,rowsIn){if(FACE[key])return FACE[key];const rows=rowsIn||SP[key],w=rows[0].length,eyes=[0,1].map(()=>({x0:99,x1:-1,y0:99,y1:-1}));
+  rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='e'||c==='f'){const E=eyes[i<w/2?0:1];E.x0=Math.min(E.x0,i);E.x1=Math.max(E.x1,i);E.y0=Math.min(E.y0,j);E.y1=Math.max(E.y1,j)}}));
+  eyes[0].cx=Math.floor((eyes[0].x0+eyes[0].x1)/2);eyes[1].cx=Math.ceil((eyes[1].x0+eyes[1].x1)/2);
+  return FACE[key]={eyes,my:Math.max(eyes[0].y1,eyes[1].y1)+1,mx:Math.floor(w/2)-1,w}}
+function drawFace(F,x,y,p,eyes,mouth,flip,dim){
+  const P=(i,j,c)=>{if(dim)c=mix(c,'#22301f');ctx.fillStyle=c;ctx.fillRect(x+(flip?F.w-1-i:i),y+j,1,1)},B=p.b;
+  if(eyes!=='normal'&&eyes!=='sad')for(const E of F.eyes){for(let j=E.y0;j<=E.y1;j++)for(let i=E.x0;i<=E.x1;i++)P(i,j,B);
+    if(eyes==='happy'){P(E.cx-1,E.y1,K);P(E.cx,E.y1-1,K);P(E.cx+1,E.y1,K)}
+    else for(let i=E.cx-1;i<=E.cx+1;i++)P(i,E.y1,K)}
+  if(eyes==='sad'&&frame%8<6)P(F.eyes[0].cx,F.eyes[0].y1+1,'#4fb3ff');
+  if(!mouth)return;const{mx,my}=F;for(let i=mx-1;i<=mx+2;i++)P(i,my,B);
+  if(mouth==='smile'){P(mx-1,my,K);P(mx,my+1,K);P(mx+1,my+1,K);P(mx+2,my,K)}
+  if(mouth==='open'){P(mx,my,K);P(mx+1,my,K);P(mx,my+1,'#ff6f91');P(mx+1,my+1,'#ff6f91')}
+  if(mouth==='frown'){P(mx-1,my+1,K);P(mx,my,K);P(mx+1,my,K);P(mx+2,my+1,K)}
+  if(mouth==='wavy'){P(mx-1,my+1,K);P(mx,my,K);P(mx+1,my+1,K);P(mx+2,my,K)}
+}
+function drawParts(p){parts=parts.filter(q=>{q.x+=q.vx;q.y+=q.vy;q.vy+=q.g;
+  if(q.s)spr(q.s,q.x,q.y,p);else{ctx.fillStyle=q.c||K;ctx.fillRect(Math.round(q.x),Math.round(q.y),1,1)}return--q.life>0})}
+const CONF=['#ff4d6d','#ffd84a','#4fb3ff','#6cd4a4','#b39cff'];
+const gh=document.createElement('canvas');gh.width=48;gh.height=32;const gx=gh.getContext('2d');
+const STARS=[[4,3],[11,7],[17,2],[25,5],[31,2],[39,8],[44,4],[8,11],[22,9]];
+let walkT=0,moodT=0;
+function drawSky(p,dark){const h=new Date(S?S.clock:Date.now()).getHours()+new Date(S?S.clock:Date.now()).getMinutes()/60;
+  const ph=h>=5&&h<8?'dawn':h>=8&&h<17?'day':h>=17&&h<20?'dusk':'night',k=SKY[ph];
+  ctx.fillStyle=dark?'#33452c':k.bg;ctx.fillRect(0,0,48,32);
+  ctx.fillStyle=dark?'#2a3a24':k.gr;ctx.fillRect(0,29,48,3);
+  ctx.imageSmoothingEnabled=false;ctx.globalAlpha=.32;ctx.drawImage(gh,0,0);ctx.globalAlpha=1;
+  const q={...p,n:dark?'#6c7a4c':'#ffcf3a',m:dark?'#8a9a78':'#fff6c8',w:dark?'#4a5c40':'#eef7da'};
+  if(ph==='night'||dark){STARS.forEach(([sx,sy],i)=>{if((frame>>3)%5!==i%5){ctx.fillStyle=dark?'#6f8a60':'#f4ffd8';ctx.fillRect(sx,sy,1,1)}});
+    const t=((h+4)%24)/12;if(ph==='night')spr(SP.moon,4+t*38,6-Math.sin(t*Math.PI)*4,q)}
+  else{const t=Math.min(1,Math.max(0,(h-5)/15));spr(SP.sun,2+t*40,(ph==='day'?2:9)+Math.round((1-Math.sin(t*Math.PI))*6),q);
+    const cx=((frame/16)%60)-8;spr(SP.cloud,cx,4,q);spr(SP.cloud,((frame/24+30)%60)-8,10,q)}}
+function glow(rows,x,y,col){const w=rows[0].length;ctx.fillStyle=col;rows.forEach((r,j)=>{for(let i=0;i<w;i++)if(r[i]&&r[i]!=='.')for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])ctx.fillRect(x+i+a,y+j+b,1,1)})}
+function draw(){
+  frame++;const p={...pal(),u:'#4fb3ff',v:'#2fbf6a'};const dark=S&&!S.lights&&S.stage!=='dead';
+  drawSky(p,dark);
+  if(!S)return endFrame(p);
+  const A=act;if(A)A.f++;
+  if(S.stage==='dead'){spr(SP.grave,19,20,p);spr(SP.ghost,26+Math.round(Math.sin(frame/8)*2),4+(frame>>3)%2,p);return endFrame(p)}
+  if(S.stage==='egg'){const late=S.age>=1,poke=A&&A.t==='poke';
+    const wob=poke?(A.f%2?2:-2):late?(frame%4<2?1:-1):(frame%16<8?0:(frame%16<12?-1:1));
+    spr(SP.egg,18+wob,15,p);if(late){ctx.fillStyle=K;[[3,6],[4,5],[5,6],[6,7],[7,6],[8,7]].forEach(([i,j])=>ctx.fillRect(18+wob+i,15+j,1,1))}
+    return endFrame(p)}
+  let key=S.stage==='adult'?(S.form||'adult'):S.stage;
+  if(A&&A.t==='grow'&&A.f<24&&(A.f>>(A.f<12?2:1))%2)key=A.from;
+  const bd=bodyDelta(),rows=shaped(key,bd),w=rows[0].length,hgt=rows.length,F=faceOf(key+':'+bd,rows);
+  let dx=0,dy=0,eyes='normal',mouth=null,flip=pdir<0,sleep=S.asleep;
+  if(S.sick){mouth='frown';eyes='sad';dx=(frame>>2)%4===0?1:0}
+  else if(S.hunger<20||S.happy<20){mouth='frown';eyes='sad'}
+  if(!sleep&&frame%30===0)eyes='closed';
+  // wander
+  if(game&&game.type==='catch'){flip=pdir<0;eyes='normal';mouth='open'}
+  else if(game&&game.type==='memory'){px+=Math.sign(32-px);flip=true}
+  else if(game){const tx=game.res?(game.res==='left'?5:30):18;if(px!==tx)px+=Math.sign(tx-px)*Math.min(2,Math.abs(tx-px));if(!game.res){flip=(frame>>3)%2===0;eyes='normal';mouth=null}}
+  else if(!sleep&&!A&&!S.call){if(walkT>0){walkT--;if(frame%2===0){px+=pdir;if(px<=2||px>=46-w){pdir*=-1;px=Math.max(2,Math.min(46-w,px))}}}
+    else if(Math.random()<(S.sick?.01:.035)){walkT=12+Math.floor(Math.random()*36);if(Math.random()<.5)pdir*=-1}}
+  if(sleep)px=Math.min(px,20);
+  const walking=walkT>0&&!sleep&&!A&&!game;
+  if(!sleep&&!walking)dy=(frame>>3)%2?0:-1;
+  if(walking)dy=(frame>>1)%2?-1:0;
+  if(S.call&&!sleep&&!game&&!A){mouth=(frame>>2)%2?'open':null;eyes='normal';dy=JUMP[frame%7]}
+  let food=null,foodY=0,extra=null,shellT=null;
+  if(A){const f=A.f;dy=0;
+    switch(A.t){
+    case'meal':case'treat':{flip=A.fx<px;const len=A.t==='meal'?6:6;
+      if(f<8){foodY=Math.min(23,-6+f*4);eyes='normal';mouth='open';dy=f%4<2?-1:0;food=A.food||SP[A.t]}
+      else if(f<32){const k=(f-8)>>3,open=(f-8)%8<4;mouth=open?'open':null;eyes=open?'normal':'happy';foodY=23+k*2;food=(A.food||SP[A.t]).slice(k*2);dx=open?(flip?-1:1):0;
+        if((f-8)%8===4)burst(null,3,A.fx+3,24,{c:A.t==='meal'?['#fff','#ff4d6d']:['#ffb3c6','#ffd84a'],vy:-.6,g:.08,life:8})}
+      else{eyes='happy';mouth='smile';const j=(f-32)%8;dy=JUMP[j]??0;
+        if(f===32)burst(A.t==='meal'?MINI.note:MINI.heart,A.t==='meal'?2:4,px+w/2,4,{c:null});if(A.t==='treat'&&f===40)burst(MINI.spark,3,px+w/2,6)}
+      break}
+    case'full':case'shake':flip=(f>>1)%2===0;eyes='closed';mouth='frown';break;
+    case'stir':dx=f%2?1:-1;break;
+    case'clean':{const sx=50-f*2.2;extra=()=>{spr(MINI.sponge,sx,23,p,{dim:dark});if(f%2)burst(MINI.bubble,1,sx+3,22,{vy:-.4,g:-.01,life:10,spread:.6})};
+      A.sx=sx;if(sx<px+w){eyes='happy';mouth='smile';dy=f%6<3?-1:0}if(f===26)burst(MINI.spark,5,24,10,{spread:3});break}
+    case'heal':{const cx=px+w/2-3;
+      if(f<10){extra=()=>spr(MINI.pill,cx,-3+f*((29-hgt+F.my-4)/10),p);mouth='open'}
+      else if(f<22){eyes='squeeze';mouth='wavy';dx=f%2?1:-1;if(f===10)pop('Yuck!','#2e8f5a')}
+      else{eyes='happy';mouth='smile';dy=JUMP[f-22]??0;if(f===22)burst(MINI.plus,4,px+w/2,10,{vy:-.9,g:.03,life:10,spread:3})}
+      break}
+    case'pat':eyes='happy';mouth='smile';dy=JUMP[f]??0;break;
+    case'yawn':sleep=false;eyes='closed';mouth=f<10?'open':null;dy=f<6?-1:0;break;
+    case'wake':eyes=f<4?'closed':'normal';dy=f>4?JUMP[f-4]??0:0;break;
+    case'win':eyes='happy';mouth='smile';dy=JUMP[f%7]??0;if(f===1)burst(MINI.heart,3,px+w/2,6);break;
+    case'lose':eyes='sad';mouth='frown';if(f===1)burst(MINI.drop,1,px+w-2,29-hgt,{vy:.2,g:.04,life:10,spread:.2});break;
+    case'party':eyes='happy';mouth='smile';dy=JUMP[f%7]??0;if(f%4===1)burst(null,8,24,2,{c:CONF,vy:.2,g:.04,spread:2.5,life:22});break;
+    case'hop':eyes='happy';mouth='smile';dy=JUMP[f]??0;break;
+    case'hatch':shellT=f;eyes=f<14?'closed':'happy';mouth=f<14?null:'smile';dy=f<14?Math.max(0,8-f):JUMP[(f-14)%7]??0;if(f===8)burst(MINI.spark,6,24,14,{spread:3});break;
+    case'grow':if(f<24){eyes='closed';if(f%4<2){ctx.fillStyle='rgba(255,255,230,.55)';ctx.fillRect(0,0,48,32)}if(f%6===0)burst(MINI.spark,2,px+w/2,12,{spread:3,life:10})}
+      else{eyes='happy';mouth='smile';dy=JUMP[(f-24)%7]??0;if(f===24){burst(MINI.spark,8,px+w/2,12,{spread:3.5});sfx('happy')}}break;
+    }}
+  const x=Math.round(px+dx),y=29-hgt+dy;
+  if(shellT!==null&&shellT<20){const t=shellT;spr(SP.egg.slice(0,7),18+t*1.2,15-t*1.5,p)}
+  if(A&&A.t==='grow'&&A.f<24)glow(rows,x,y,A.f%2?'#ffffff':'#ffe066');
+  spr(rows,x,y,p,{sleep,dim:dark,flip,lift:walking?((frame>>1)%2?'L':'R'):null});
+  if(!sleep)drawFace(F,x,y,p,eyes,mouth,flip,dark);
+  if(shellT!==null&&shellT<14)spr(SP.egg.slice(7),18,22,{...p,d:'#e0cfa8'});
+  if(food)spr(food,A.fx,foodY,p,{dim:dark});
+  for(let i=0;i<S.poop+(A&&A.t==='clean'?A.old:0);i++){const pxp=47-6-(i%2)*7;if(A&&A.t==='clean'&&pxp>A.sx-2)continue;spr(SP.poop,pxp,24-Math.floor(i/2)*6,p,{dim:dark})}
+  if(extra)extra();
+  if(S.sick)spr(SP.skull,x+w+1,y-1,p);
+  else if(!sleep&&!A&&!game&&(frame>>4)%4!==3){const mi=S.call?null:S.happy<20||(S.form==='grump'&&S.stage==='adult'&&S.happy<60)?SP.storm:S.hunger<20?SP.bowl:S.energy<20?SP.sweat:S.happy>=80&&S.hunger>=60?SP.bigheart:null;
+    if(mi)spr(mi,x+w-2,Math.max(0,y-mi.length-2)+((frame>>3)%2),{...p,g:'#9aa3ad'},{dim:dark})}
+  if(sleep){const zf=(frame>>3)%3;for(let i=0;i<=zf;i++)spr(SP.z,x+w+1+i*3,y-2-i*4,{k:dark?'#cfe7a8':K})}
+  const need=S.hunger<20||S.happy<20||S.sick||S.poop>=2||(S.asleep&&S.lights)||S.call;
+  if(need&&frame%8<4)spr(SP.bang,1,1,p);
+  if(game&&game.type==='guess'){spr(SP.arrowL,1,13,p);spr(SP.arrowL,43,13,p,{flip:true})}
+  if(game&&game.type==='catch')drawCatch(p,x,y,w);
+  if(game&&game.type==='memory')drawMemory(p);
+  if(visitor)drawVisitor(p,dark);
+  endFrame(p);
+}
+function sprBig(rows,x,y,p,k){rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const c=r[i];if(c==='.')continue;ctx.fillStyle=p[c]||K;ctx.fillRect(x+i*k,y+j*k,k,k)}})}
+const MEM=['heart','star','note'];
+function drawMemory(p){const g=game;g.f++;
+  if(g.phase==='wait'&&g.f>10){g.phase='show';g.f=0;g.i=0;say('Watch closely...');renderBtns()}
+  if(g.phase==='show'){const step=Math.floor(g.f/8),on=g.f%8<6;if(step>=g.seq.length){g.phase='input';g.i=0;say('Your turn: repeat it!');renderBtns()}
+    else if(on){sprBig(SP[MEM[g.seq[step]]],6,4,p,2);if(g.f%8===0)sfx('blip')}}
+  if(g.phase==='input'&&g.litT>0){g.litT--;sprBig(SP[MEM[g.lit]],6,4,p,2)}
+  ctx.fillStyle=K;for(let i=0;i<g.seq.length;i++)ctx.fillRect(2+i*3,29,2,2);ctx.fillStyle='#ff4d6d';for(let i=0;i<(g.phase==='input'?g.i:0);i++)ctx.fillRect(2+i*3,29,2,2)}
+function drawCatch(p,x,y,w){const g=game;g.f++;
+  if(g.f%9===0&&g.f<g.dur-20)g.items.push({x:2+Math.random()*40,y:-5,v:.5+Math.random()*.5+g.f/600,bad:Math.random()<.25});
+  g.items=g.items.filter(it=>{it.y+=it.v;spr(it.bad?SP.rock:SP.apple,it.x,it.y,p);
+    if(it.y+4>=y&&it.y<y+6&&it.x+4>=x&&it.x<=x+w){if(it.bad){g.score=Math.max(0,g.score-1);sfx('sad');burst(MINI.drop,1,x+w/2,y-2,{vy:.2,g:.04,life:8,spread:.4})}else{g.score++;sfx('blip');burst(MINI.heart,1,x+w/2,y-4)}return false}
+    return it.y<30});
+  ctx.fillStyle=K;for(let i=0;i<Math.min(g.score,15);i++)ctx.fillRect(1+i*3,1,2,2);
+  if(g.f>=g.dur)setTimeout(endCatch)}
+function palFor(i,key){const b=PALS[i]||PALS[0];let x={...BASE,...b};if(key==='grump')x={...x,b:mix(b.b,'#8a8a8a'),l:mix(b.l,'#bbbbbb'),d:mix(b.d,'#666666')};return x}
+function drawVisitor(p,dark){const v=visitor;v.f++;if(v.f>v.len){visitor=null;say(v.name+' waves goodbye!');return}
+  const rows=SP[v.key],w=rows[0].length;if(v.f%3===0){v.x+=v.dir;if(v.x<1||v.x>44-w)v.dir*=-1}
+  const vy=29-rows.length+((v.f>>2)%2?0:-1),q=palFor(v.pal,v.key);
+  spr(rows,v.x,vy,q,{dim:dark,flip:v.dir<0,lift:(v.f>>1)%2?'L':'R'});drawFace(faceOf(v.key),Math.round(v.x),vy,q,v.f%40<20?'happy':'normal','smile',v.dir<0,dark);
+  if(v.f%24===1)burst(MINI.heart,1,v.x+w/2,vy-4)}
+function endFrame(p){drawParts(p);gx.clearRect(0,0,48,32);gx.drawImage(cv,0,0);if(act&&act.f>=act.len)act=null}
+
+// ---------- UI
+const STATS=[['hunger','Food','#ff9e7a'],['happy','Fun','#ffd84a'],['energy','Energy','#7fd6ff'],['health','Health','#6cd4a4']];
+$('stats').innerHTML=STATS.map(([k,l,c])=>`<div class="st"><span>${l}</span><div class="bar" id="b-${k}" style="--c:${c}">${'<i></i>'.repeat(10)}</div></div>`).join('');
+function renderBtns(){let b;
+  if(feedMenu)b=[...Object.entries(FOODS).map(([k,F])=>['f_'+k,F.n,SP[F.spr]]),['back','Back',ICON.left]];
+  else if(gameMenu)b=[['g_guess','Guess',ICON.right],['g_catch','Catch',SP.apple],['g_memory','Memory',SP.star],['back','Back',ICON.left]];
+  else if(S&&S.stage==='dead')b=[['egg','New egg',SP.egg]];
+  else if(game&&game.type==='memory')b=[['m0','Heart',SP.heart],['m1','Star',SP.star],['m2','Note',SP.note]];
+  else if(game&&game.type==='catch')b=[['cl','Left',ICON.left],['cr','Right',ICON.right]];
+  else if(game)b=[['left','Left',ICON.left],['right','Right',ICON.right]];
+  else if(talkMenu)b=[['scold','Scold',ICON.scold],['givein','Give in',ICON.givein],...(canPass()?[['pass','Pass on',SP.egg]]:[]),['back','Back',ICON.left]];
+  else b=[['feed','Feed',ICON.feed],['play','Play',ICON.play],['clean','Clean',ICON.clean],['heal','Heal',ICON.heal],['talk','Talk',ICON.talk],['light',S&&!S.lights?'Light on':'Light',ICON.light]];
+  $('btns').style.gridTemplateColumns=`repeat(${b.length>4?3:b.length},minmax(0,1fr))`;
+  $('btns').innerHTML=b.map(([id,l,ic])=>`<button data-a="${id}"><span class="cap">${svgIcon(ic)}</span>${l}</button>`).join('');
+  ui()}
+$('btns').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled||!S)return;const a=t.dataset.a;unlock();sfx('blip');buzz();
+  if(a.startsWith('f_'))return doFeed(a.slice(2));
+  if(a.startsWith('g_'))return startGame(a.slice(2));
+  if(a==='cl'||a==='cr')return catchMove(a==='cl'?-1:1);
+  if(/^m\d$/.test(a))return memPress(+a[1]);
+  if(a==='pass')return passOn();
+  if(a==='egg'){$('ovText').textContent='A new egg! Name it:';$('ovBtn').textContent='Start';$('petName').value='Mochi';$('ov').hidden=false;return}
+  if(a==='back'){feedMenu=talkMenu=gameMenu=false;return renderBtns()}
+  if(a==='scold')return scold();if(a==='givein')return giveIn();
+  if(a==='left'||a==='right')return guess(a);
+  ACT[a]();save();renderBtns()});
+
+function status(){
+  if(toast&&Date.now()<toast.until)return toast.t;
+  if(!S)return'';
+  if(S.stage==='dead')return`${S.name} lived ${fmtAge(S.diedAt-S.hatched)}. Rest well.`;
+  if(S.stage==='egg')return'The egg is wobbling...';
+  if(game&&game.type==='guess')return game.res?'':`Round ${game.round+1}/5: which way will it go?`;
+  if(game&&game.type==='catch')return`Apples: ${game.score} · ${Math.max(0,Math.ceil((game.dur-game.f)/8))}s left`;
+  if(game&&game.type==='memory')return game.phase==='input'?`Repeat it: ${game.i}/${game.seq.length}`:'Watch closely...';
+  if(visitor)return`${visitor.name} is visiting!`;
+  if(S.sick)return'Feeling sick! It needs medicine';
+  if(S.call&&!S.asleep)return"It's calling for you! Use Talk";
+  if(S.asleep&&S.lights)return'Zzz... too bright to sleep well';
+  if(S.asleep)return'Zzz...';
+  if(S.hunger<20)return'Hungry!';
+  if(S.poop>=2)return"It's messy in here";
+  if(S.happy<20)return'Bored. Play with me!';
+  if(S.energy<20)return'So sleepy...';
+  if(canPass())return'Ready to pass on. See Talk';
+  if(S.hunger>60&&S.happy>60)return'Feeling great';
+  return'Doing OK';
+}
+function fmtAge(m){m=Math.max(0,m);if(m<60)return Math.floor(m)+' min';if(m<1440)return Math.floor(m/60)+' hr';const d=Math.floor(m/1440);return d+(d===1?' day':' days')}
+function ui(){
+  if(!S)return;
+  for(const[k]of STATS){const v=S.stage==='egg'?0:S[k],n=Math.ceil(v/10),bar=$('b-'+k);
+    [...bar.children].forEach((c,i)=>c.classList.toggle('on',i<n));bar.classList.toggle('low',S.stage!=='egg'&&S.stage!=='dead'&&v<25)}
+  $('msg').textContent=status();
+  $('iName').textContent=S.name;$('iStage').textContent=stageName(S);
+  $('iDisc').textContent=S.stage==='egg'?'-':Math.round(S.disc)+'%';$('iMist').textContent=S.stage==='egg'?'-':S.mistakes;
+  $('mute').textContent=muted?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',muted);
+  watchNeeds();
+  $('iAge').textContent=S.stage==='egg'?'-':fmtAge((S.stage==='dead'?S.diedAt:S.age)-S.hatched);$('iWeight').textContent=S.stage==='egg'?'-':S.weight+' g'+(S.weight>=25?' chubby':'');
+  {const c=myCode();if($('myCode').textContent!==(c||'Hatch your pet first'))$('myCode').textContent=c||'Hatch your pet first'}
+  $('iGen').textContent='Gen '+S.gen;$('iTrait').textContent=S.trait||'None';$('iSnack').textContent=S.stage==='egg'?'-':S.snacks+' / 4';
+  const off=S.stage==='egg'||S.stage==='dead';
+  document.querySelectorAll('#btns button').forEach(b=>{const a=b.dataset.a;b.disabled=(off&&a!=='egg')||(S.asleep&&a!=='light'&&!['left','right','back','cl','cr','m0','m1','m2'].includes(a))||(!!game&&game.type==='memory'&&/^m\d$/.test(a)&&game.phase!=='input')});
+  $('spd1').setAttribute('aria-pressed',S.speed===1);$('spd60').setAttribute('aria-pressed',S.speed===60);
+  const ov=$('ov');
+}
+$('ov').addEventListener('submit',e=>{e.preventDefault();const n=$('petName').value.trim().slice(0,10)||'Mochi';const sp=S?S.speed:1;S=fresh(n);S.speed=sp;px=18;feedMenu=talkMenu=gameMenu=false;game=null;act=null;visitor=null;$('ov').hidden=true;save();renderBtns()});
+let prevNeeds='',prevList=[];
+function watchNeeds(){const n=S.stage==='egg'||S.stage==='dead'?[]:[S.hunger<20&&'hungry',S.happy<20&&'bored',S.sick&&'sick',S.poop>=2&&'messy',S.call&&'calling'].filter(Boolean);
+  const fresh=n.some(x=>!prevNeeds.includes(x));prevNeeds=n.join();
+  if(fresh){const nw=n.filter(x=>!prevList.includes(x));if(!document.hidden){sfx('alarm');try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}}else{try{window.blobbitAlert&&window.blobbitAlert(S.name,nw)}catch(e){}}}
+  prevList=n;
+  document.title=n.length?`(!) ${S.name} is ${n[0]}`:'Blobbit Pocket Pet'}
+function renderGraves(){const g=graves(),el=$('graves');
+  if(!g.length){el.innerHTML='<p class="empty">No pets lost yet. Keep it that way.</p>';return}
+  const ico=svgIcon(SP.grave);el.innerHTML='';
+  for(const x of g){const d=document.createElement('div');d.className='grave';d.innerHTML=ico+'<div><b></b><small></small><small></small></div>';
+    d.querySelector('b').textContent=x.name;const sm=d.querySelectorAll('small');
+    sm[0].textContent=`${x.stage}, lived ${fmtAge(x.age)}`;sm[1].textContent=`${x.cause} · ${new Date(x.date).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}`;el.appendChild(d)}}
+function awaySummary(since,mins){if(mins<10||!S.log)return;const ev=S.log.filter(e=>e.at>since).map(e=>e.m).filter(m=>m!=='fell asleep'&&m!=='woke up');
+  if(!ev.length)return;const c={};ev.forEach(m=>c[m]=(c[m]||0)+1);
+  const txt=Object.entries(c).map(([m,n])=>n>1?`${m} x${n}`:m).join(', ');
+  $('awayText').textContent=`${fmtAge(mins)} passed. ${S.name} ${txt}.`;$('away').hidden=false}
+const SKINS=[['coral','#ff5d73'],['mint','#7fdcb8'],['lilac','#bba4ff'],['lemon','#ffe066'],['clear','rgba(200,222,240,.7)'],['midnight','#3a2d68']];
+let skin='coral';try{skin=localStorage.getItem('blobbit-skin')||'coral'}catch(e){}
+function setSkin(k){skin=k;$('device').dataset.skin=k;try{localStorage.setItem('blobbit-skin',k)}catch(e){}
+  document.querySelectorAll('#skins button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k))}
+$('skins').insertAdjacentHTML('beforeend',SKINS.map(([k,c])=>`<button data-s="${k}" aria-label="${k} casing" title="${k}" style="background:${c}"></button>`).join(''));
+$('skins').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setSkin(b.dataset.s);unlock();sfx('blip')}});
+setSkin(skin);
+$('star').innerHTML=svgIcon(["...k...","..kyk..","kkyyykk","kyyyyyk",".kyyyk.","kyk.kyk","kk...kk"]);
+$('awayX').onclick=()=>{$('away').hidden=true};
+$('mute').onclick=()=>{muted=!muted;try{localStorage.setItem(MKEY,muted?'1':'0')}catch(e){}if(!muted){unlock();setTimeout(()=>sfx('blip'),50)}ui()};
+function svgSprite(rows,p,sil){let r='';rows.forEach((row,j)=>{[...row].forEach((c,i)=>{if(c!=='.')r+=`<rect x="${i}" y="${j}" width="1.04" height="1.04" fill="${sil?'#8f86a0':(p[c]||K)}"/>`})});
+  const w=rows[0].length,h=rows.length,m=Math.max(w,h);return`<svg viewBox="${(w-m)/2} ${(h-m)/2} ${m} ${m}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
+function renderBook(){const d=jget(DKEY,{}),el=$('book');let n=0;el.innerHTML='';
+  for(const[k,l]of DEX){const seen=d[k]||[];if(seen.length)n++;const c=document.createElement('div');c.className='card';
+    c.innerHTML=svgSprite(SP[k],palFor(seen[0]??0,k),!seen.length)+'<b></b><small></small><div class="dots"></div>';
+    c.querySelector('b').textContent=seen.length?l:'???';c.querySelector('small').textContent=seen.length?seen.length+' of 4 colours':'Not found yet';
+    c.querySelector('.dots').innerHTML=seen.map(i=>`<i style="background:${PALS[i].b}"></i>`).join('');el.appendChild(c)}
+  $('bkCount').textContent=`${n} of ${DEX.length} forms found. Grown forms depend on how you care for it.`;
+  const fam=jget(FKEY,[]),ul=$('fam');ul.innerHTML='';
+  for(const x of fam){const li=document.createElement('li');li.innerHTML='<b></b><small></small>';li.querySelector('b').textContent=`Gen ${x.gen}: ${x.name}`;
+    li.querySelector('small').textContent=`${FORMS[x.form]||'Blobbit'}, raised ${fmtAge(x.age)}${x.trait?', trait '+x.trait:''}. Left an egg.`;ul.appendChild(li)}}
+// ---------- visits
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
+function myKey(){return S.stage==='adult'?(S.form||'adult'):S.stage}
+function myCode(){if(!S||S.stage==='egg'||S.stage==='dead')return'';return'BLB-'+b64e({n:S.name,k:myKey(),p:S.pal,g:S.gen,i:S.hatched+'.'+S.pal})}
+function note(t){$('frNote').textContent=t}
+$('copyCode').onclick=()=>{const c=myCode();if(!c)return note('Your pet needs to hatch before it can visit.');
+  try{navigator.clipboard.writeText(c).then(()=>note('Code copied. Send it to a friend.'),()=>note('Copy blocked here. Select the code and copy it.'))}catch(e){note('Select the code and copy it.')}};
+$('invite').onclick=()=>{unlock();const t=$('friendCode').value.trim();let v;
+  try{if(!t.startsWith('BLB-'))throw 0;v=b64d(t.slice(4))}catch(e){return note("That code doesn't look right. It should start with BLB-.")}
+  if(!v||typeof v.n!=='string'||!SP[v.k]||!DEX.some(d=>d[0]===v.k)||!(v.p>=0&&v.p<4))return note("That code doesn't look right.");
+  if(t===myCode())return note("That's your own pet's code!");
+  if(!S||S.stage==='egg'||S.stage==='dead')return note('Your pet needs to be hatched to have visitors.');
+  if(S.asleep)return note(S.name+' is asleep. Try again when it wakes up.');
+  const day=Math.floor(S.clock/864e5),name=v.n.slice(0,14);visitor={name,key:v.k,pal:v.p,x:2,dir:1,f:0,len:320};
+  if(S.visits[t]!==day){S.visits[t]=day;S.happy=clamp(S.happy+20);bump('happy');pop('+Fun','#a07800')}
+  play('party');say(name+' came to visit!');note(name+' is visiting for a little while.');$('friendCode').value='';save();ui()};
+$('saveMake').onclick=()=>{if(!S)return;save();const c='BLBSAVE-'+b64e({S:{...S,log:[]},g:graves(),d:jget(DKEY,{}),f:jget(FKEY,[])});$('saveOut').value=c;$('saveOut').select();
+  try{navigator.clipboard.writeText(c).then(()=>$('saveNote').textContent='Save code copied.',()=>$('saveNote').textContent='Select the code and copy it.')}catch(e){$('saveNote').textContent='Select the code and copy it.'}};
+let loadArm=0;
+$('saveLoad').onclick=()=>{const t=$('saveIn').value.trim();let v;try{if(!t.startsWith('BLBSAVE-'))throw 0;v=b64d(t.slice(8));if(!v||!v.S||v.S.v!==1||typeof v.S.name!=='string')throw 0}catch(e){return $('saveNote').textContent="That save code doesn't look right."}
+  if(S&&S.stage!=='dead'&&Date.now()>loadArm){loadArm=Date.now()+4000;return $('saveNote').textContent=`This replaces ${S.name}. Tap Load again to confirm.`}
+  const n=v.S;n.name=n.name.slice(0,14);n.last=Date.now();n.log=[];if(!(n.pal>=0&&n.pal<4))n.pal=0;S=n;jset(GKEY,Array.isArray(v.g)?v.g.slice(0,30):[]);{const dd={};if(v.d&&typeof v.d==='object')for(const[k]of DEX)if(Array.isArray(v.d[k]))dd[k]=v.d[k].filter(i=>Number.isInteger(i)&&i>=0&&i<4);jset(DKEY,dd)}jset(FKEY,Array.isArray(v.f)?v.f.slice(0,40):[]);
+  game=null;act=null;visitor=null;feedMenu=talkMenu=gameMenu=false;$('ov').hidden=true;save();renderGraves();renderBook();renderBtns();$('saveIn').value='';$('saveNote').textContent=S.name+' is here!'};
+function setSpeed(v){if(!S)return;advance();S.speed=v;save();ui()}
+$('spd1').onclick=()=>setSpeed(1);$('spd60').onclick=()=>setSpeed(60);
+let armed=0;
+$('reset').onclick=()=>{const r=$('reset');if(Date.now()<armed){armed=0;r.textContent='Start over';$('ovText').textContent='A new egg! Name it:';$('ovBtn').textContent='Start';$('petName').value='Mochi';$('ov').hidden=false;return}
+  armed=Date.now()+3000;r.textContent='Tap again to confirm';setTimeout(()=>{if(Date.now()>=armed)r.textContent='Start over'},3100)};
+
+function start(hot){
+  S=(hot&&hot.S&&hot.S.v===1)?hot.S:load();
+  if(!S){$('ov').hidden=false;S=null}else{const since=S.clock;advance();awaySummary(since,(S.clock-since)/60000)}
+  renderGraves();if(S&&S.stage!=='egg'&&S.stage!=='dead')dexAdd(S);renderBook();
+  renderBtns();draw();
+  setInterval(()=>{advance();if(game&&game.type==='guess'&&game.res&&--game.t<=0){game.round++;game.res=null;if(game.round>=5)endGame()}ui();if(frame%20===0)save()},500);
+  setInterval(draw,125);$('cv').addEventListener('click',tapPet);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{advance();ui()}});
+  window.addEventListener('pagehide',save);
+}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id),note=t=>{$('appNote').textContent=t};
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+let reg=null;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{reg=r}).catch(()=>{});
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').hidden=false});
+$('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();const r=await deferred.userChoice;deferred=null;$('installBtn').hidden=true;note(r.outcome==='accepted'?'Installed! Open Blobbit from your home screen.':'No problem, you can install later.')};
+addEventListener('appinstalled',()=>{$('installBtn').hidden=true});
+$('appStatus').textContent=standalone?'Running as an app. It works offline too.':ios?'On iPhone: tap Share, then Add to Home Screen. Alerts on iPhone need the installed app.':'Install Blobbit to play full screen and offline.';
+const perm=()=>('Notification' in window)?Notification.permission:'unsupported';
+function showAlertState(){const p=perm();$('alertBtn').textContent=p==='granted'?'Alerts on':'Turn on alerts';$('alertBtn').disabled=p==='granted'||p==='unsupported';
+  if(p==='unsupported')note(ios&&!standalone?'Add Blobbit to your home screen first to use alerts.':'This browser cannot show alerts.');if(p==='denied')note('Alerts are blocked. Allow notifications for this site in your browser settings.')}
+$('alertBtn').onclick=async()=>{if(!('Notification' in window))return showAlertState();const r=await Notification.requestPermission();showAlertState();if(r==='granted')note('Alerts on. You will get one when your pet needs you while the app is open or in the background.')};
+showAlertState();
+const WORDS={hungry:'is hungry',bored:'is bored',sick:'is sick',messy:'made a mess',calling:'is calling for you'};
+window.blobbitAlert=(name,list)=>{if(perm()!=='granted'||!list.length)return;const body=name+' '+list.map(x=>WORDS[x]||x).join(' and ')+'.';
+  const opt={body,icon:'icon-192.png',badge:'icon-192.png',tag:'blobbit',renotify:true,vibrate:[80,60,80]};
+  (reg?reg.showNotification('Blobbit needs you',opt):Promise.reject()).catch(()=>{try{new Notification('Blobbit needs you',opt)}catch(e){}})};
+}
+</script>
+</body></html>
