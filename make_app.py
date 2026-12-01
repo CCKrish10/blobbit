@@ -5,15 +5,40 @@ out='.'
 # ---- icons from the Blobbit sprite
 sprite=[".kk..........kk.","kyyk........kyyk",".kkkkkkkkkkkkkk.",".kbbbbbbbbbbbbk.","kbblbbbbbbbbbbbk","kblbbbbbbbbbbbbk","kbbfeebbbbfeebbk","kbbeeebbbbeeebbk","kbbbbbbkkbbbbbbk",".kbbbbbbbbbbbbk.","..kbbcccccccbk..",".kkbccccccccbkk.","kbkbccccccccbkbk",".kkbbccccccbbkk.","..kbbbkkkkbbbk..","..kkkk....kkkk.."]
 pal={'k':'#1f2a1c','y':'#ffd84a','b':'#b39cff','l':'#ddd2ff','e':'#1f2a1c','f':'#ffffff','c':'#fff3d6'}
-def icon(size,pad,name,bg='#ff5d73'):
-    im=Image.new('RGB',(size,size),bg);d=ImageDraw.Draw(im)
-    lcd=int(size*pad);d.rounded_rectangle([lcd,lcd,size-lcd,size-lcd],radius=size//10,fill='#b8d48b')
-    inner=size-2*lcd;px=inner//22;ox=(size-16*px)//2;oy=(size-16*px)//2
+def master():
+    N=1024;im=Image.new('RGB',(N,N),'#3a2d68');d=ImageDraw.Draw(im)
+    for (x,y,r) in [(150,170,7),(860,140,6),(120,820,5),(890,860,7),(780,300,4),(240,520,4),(830,600,5)]:
+        d.rectangle([x-r,y-r,x+r,y+r],fill='#cbbcff')
+    K='#1f2a1c';cx=N//2
+    # keychain ring
+    d.ellipse([cx-46,150,cx+46,242],outline='#d8dde4',width=16)
+    # pebble casing
+    box=[cx-290,200,cx+290,860]
+    d.rounded_rectangle([box[0],box[1]+14,box[2],box[3]+14],radius=230,fill='#b8304a')
+    d.rounded_rectangle(box,radius=230,fill='#ff5d73',outline=K,width=18)
+    d.ellipse([cx-200,240,cx-40,330],fill='#ff8c9c')
+    # bezel + screen
+    d.rounded_rectangle([cx-210,300,cx+210,640],radius=40,fill='#2d2140')
+    sx0,sy0,sx1,sy1=cx-180,330,cx+180,610
+    d.rounded_rectangle([sx0,sy0,sx1,sy1],radius=18,fill='#b8d48b')
+    # pet peeking up from the bottom of the screen, big pixels, clipped to screen
+    px=22;top=sy0+48;left=cx-8*px
+    layer=Image.new('RGBA',(N,N),(0,0,0,0));ld=ImageDraw.Draw(layer)
     for j,r in enumerate(sprite):
         for i,ch in enumerate(r):
-            if ch!='.':d.rectangle([ox+i*px,oy+j*px,ox+(i+1)*px-1,oy+(j+1)*px-1],fill=pal[ch])
-    im.save(os.path.join(out,name))
-icon(192,.1,'icon-192.png');icon(512,.1,'icon-512.png');icon(512,.2,'icon-maskable.png');icon(180,.1,'apple-touch-icon.png')
+            if ch!='.':ld.rectangle([left+i*px,top+j*px,left+(i+1)*px-1,top+(j+1)*px-1],fill=pal[ch])
+    mask=Image.new('L',(N,N),0);ImageDraw.Draw(mask).rounded_rectangle([sx0,sy0,sx1,sy1],radius=18,fill=255)
+    lm=Image.composite(layer,Image.new('RGBA',(N,N),(0,0,0,0)),mask);im.paste(lm,(0,0),lm)
+    # screen glare
+    gl=Image.new('RGBA',(N,N),(0,0,0,0));ImageDraw.Draw(gl).polygon([(sx0,sy0),(sx0+120,sy0),(sx0,sy0+120)],fill=(255,255,255,60));gl=Image.composite(gl,Image.new('RGBA',(N,N),(0,0,0,0)),mask);im.paste(gl,(0,0),gl)
+    # buttons
+    for bx in (cx-120,cx,cx+120):
+        d.ellipse([bx-42,700,bx+42,784],fill=K);d.ellipse([bx-38,690,bx+38,766],fill='#fff4d6',outline=K,width=8)
+    return im
+M=master()
+for size,name in [(192,'icon-192.png'),(512,'icon-512.png'),(512,'icon-maskable.png'),(180,'apple-touch-icon.png')]:
+    M.resize((size,size),Image.LANCZOS).save(os.path.join(out,name))
+M.save(os.path.join(out,'icon-1024.png'))
 head='''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ff5d73"><meta name="description" content="A 90s-style pocket pet you hatch, feed and raise.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -75,7 +100,7 @@ open(os.path.join(out,'manifest.webmanifest'),'w').write('''{
   ]
 }
 ''')
-open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v7';
+open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v8';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
