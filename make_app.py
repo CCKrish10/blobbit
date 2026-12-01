@@ -52,10 +52,13 @@ panel='''  <section class="panel" aria-labelledby="apH"><h2 id="apH">App</h2>
     <p id="appStatus">Install Blobbit to play full screen and offline.</p>
     <div class="ctrl"><button class="pill" id="installBtn" hidden>Install app</button><button class="pill" id="alertBtn">Turn on alerts</button></div>
     <div class="note" id="appNote" aria-live="polite"></div>
+    <p class="note" id="appVer">App version: __VER__</p>
   </section>
 
   <section class="panel" aria-labelledby="frH">'''
 assert '  <section class="panel" aria-labelledby="frH">' in rest
+import re
+panel=panel.replace('__VER__',re.search(r"CACHE='blobbit-v(\d+)'",s_self:=open(__file__).read()).group(1))
 rest=rest.replace('  <section class="panel" aria-labelledby="frH">',panel,1)
 appjs='''<script>
 {
@@ -63,7 +66,12 @@ const $=id=>document.getElementById(id),note=t=>{$('appNote').textContent=t};
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
 let reg=null;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{reg=r}).catch(()=>{});
+if('serviceWorker' in navigator){
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;r.update().catch(()=>{})}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&reg)reg.update().catch(()=>{})});
+}
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').hidden=false});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();const r=await deferred.userChoice;deferred=null;$('installBtn').hidden=true;note(r.outcome==='accepted'?'Installed! Open Blobbit from your home screen.':'No problem, you can install later.')};
@@ -100,12 +108,12 @@ open(os.path.join(out,'manifest.webmanifest'),'w').write('''{
   ]
 }
 ''')
-open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v17';
+open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v18';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png','./apple-touch-icon.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
-  if(r.mode==='navigate'){e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put('./index.html',cp));return res}).catch(()=>caches.match('./index.html')));return}
+  if(r.mode==='navigate'){e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put('./index.html',cp));return res}).catch(()=>caches.match('./index.html')));return}
   e.respondWith(caches.match(r).then(hit=>{const net=fetch(r).then(res=>{if(res&&(res.ok||res.type==='opaque')){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp))}return res}).catch(()=>hit);return hit||net}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if('focus' in c)return c.focus()}return self.clients.openWindow('./')}))});
 ''')

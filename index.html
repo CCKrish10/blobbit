@@ -205,6 +205,7 @@ details li{margin-bottom:4px}
     <p id="appStatus">Install Blobbit to play full screen and offline.</p>
     <div class="ctrl"><button class="pill" id="installBtn" hidden>Install app</button><button class="pill" id="alertBtn">Turn on alerts</button></div>
     <div class="note" id="appNote" aria-live="polite"></div>
+    <p class="note" id="appVer">App version: 18</p>
   </section>
 
   <section class="panel" aria-labelledby="frH"><h2 id="frH">Friends</h2>
@@ -794,7 +795,12 @@ const $=id=>document.getElementById(id),note=t=>{$('appNote').textContent=t};
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
 let reg=null;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{reg=r}).catch(()=>{});
+if('serviceWorker' in navigator){
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;r.update().catch(()=>{})}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&reg)reg.update().catch(()=>{})});
+}
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').hidden=false});
 $('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();const r=await deferred.userChoice;deferred=null;$('installBtn').hidden=true;note(r.outcome==='accepted'?'Installed! Open Blobbit from your home screen.':'No problem, you can install later.')};
