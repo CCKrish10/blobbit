@@ -73,7 +73,7 @@ export class Keys {
       const { aud } = await req.json();
       const key = await crypto.subtle.importKey('jwk', jwk.priv, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
       const head = b64u(enc(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
-      const claims = b64u(enc(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: CONTACT })));
+      const claims = b64u(enc(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 3600, sub: CONTACT })));
       const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc(head + '.' + claims));
       return new Response(JSON.stringify({ jwt: head + '.' + claims + '.' + b64u(sig), pub: jwk.pub }));
     }
