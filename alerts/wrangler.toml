@@ -1,7 +1,8 @@
-name = "blobbit-alerts"
+name = "blobbit"
 main = "worker.js"
 compatibility_date = "2025-06-01"
 workers_dev = true
+preview_urls = false
 
 [[durable_objects.bindings]]
 name = "KEYS"
