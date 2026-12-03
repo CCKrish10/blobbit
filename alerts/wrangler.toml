@@ -1,0 +1,16 @@
+name = "blobbit-alerts"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "KEYS"
+class_name = "Keys"
+
+[[durable_objects.bindings]]
+name = "PETS"
+class_name = "Pet"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Keys", "Pet"]
