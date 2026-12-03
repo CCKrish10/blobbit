@@ -52,6 +52,8 @@ panel='''  <section class="panel" aria-labelledby="apH"><h2 id="apH">App</h2>
     <p id="appStatus">Install Blobbit to play full screen and offline.</p>
     <div class="ctrl"><button class="pill" id="installBtn" hidden>Install app</button><button class="pill" id="alertBtn">Turn on alerts</button></div>
     <div class="note" id="appNote" aria-live="polite"></div>
+    <p class="note" id="pushStat"></p>
+    <div class="ctrl"><button class="pill" id="testBtn" hidden>Send test alert</button></div>
     <p class="note" id="appVer">App version: __VER__</p>
   </section>
 
@@ -82,20 +84,29 @@ $('appStatus').textContent=standalone?'Running as an app. It works offline too.'
 const perm=()=>('Notification' in window)?Notification.permission:'unsupported';
 function showAlertState(){const p=perm();$('alertBtn').textContent=p==='granted'?'Alerts on':'Turn on alerts';$('alertBtn').disabled=p==='granted'||p==='unsupported';
   if(p==='unsupported')note(ios&&!standalone?'Add Blobbit to your home screen first to use alerts.':'This browser cannot show alerts.');if(p==='denied')note('Alerts are blocked. Allow notifications for this site in your browser settings.')}
-$('alertBtn').onclick=async()=>{if(!('Notification' in window))return showAlertState();const r=await Notification.requestPermission();showAlertState();if(r==='granted'){let ok=false;try{ok=!!(await pushSub())}catch(e){}note(ok?'Alerts on. You will get one when your pet needs you, even with the app closed.':'Alerts on. You will get one when your pet needs you while the app is open or in the background.')}};
+$('alertBtn').onclick=async()=>{if(!('Notification' in window))return showAlertState();const r=await Notification.requestPermission();showAlertState();if(r==='granted'){const ok=!!(await pushSub());note(ok?'Alerts on. You will get one when your pet needs you, even with the app closed.':'Alerts on. You will get one when your pet needs you while the app is open or in the background.')}};
 showAlertState();
 const b64k=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const r=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))};
-let pushOn=false;
-async function pushSub(ask){if(!PUSH||!('PushManager' in window)||perm()!=='granted')return null;const r=reg||await navigator.serviceWorker.ready;reg=r;
-  let sub=await r.pushManager.getSubscription();
-  if(!sub){const k=(await (await fetch(PUSH+'/key')).json()).key;sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64k(k)})}
-  pushOn=true;return sub}
-async function pushSend(path,body){try{const sub=await pushSub();if(!sub)return;await fetch(PUSH+path,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({sub:{endpoint:sub.endpoint},...body})})}catch(e){}}
-async function pushPlan(){const list=(window.blobbitPredict&&window.blobbitPredict())||[];
-  try{const c=await caches.open('blobbit-push');await c.put('./push-msgs',new Response(JSON.stringify(list)))}catch(e){}
-  pushSend('/schedule',{times:list.map(x=>x.at)})}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pushPlan();else pushSend('/cancel',{})});
-if(perm()==='granted')pushSub().then(()=>pushSend('/cancel',{})).catch(()=>{});
+let pushOn=false,subEp=null,testAt=0;
+const pstat=t=>{const el=$('pushStat');if(el)el.textContent=t};
+async function pushSub(){if(!PUSH)return null;
+  if(!('PushManager' in window)||!('serviceWorker' in navigator)){pstat('Closed-app alerts: this browser cannot receive them.');return null}
+  if(perm()!=='granted'){pstat('Closed-app alerts: off. Tap Turn on alerts.');return null}
+  try{const r=reg||await navigator.serviceWorker.ready;reg=r;let sub=await r.pushManager.getSubscription();
+    if(!sub){const k=(await (await fetch(PUSH+'/key')).json()).key;sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64k(k)})}
+    pushOn=true;subEp=sub.endpoint;pstat('Closed-app alerts: on (via '+new URL(sub.endpoint).hostname+').');$('testBtn').hidden=false;return sub}
+  catch(e){pstat('Closed-app alerts: could not sign up ('+(e&&e.message||e)+'). In Brave, turn on Settings > Privacy and security > Use Google services for push messaging, then reopen the app.');return null}}
+function beacon(path,body){if(!PUSH||!subEp)return;const data=JSON.stringify({sub:{endpoint:subEp},...body});
+  try{if(navigator.sendBeacon&&navigator.sendBeacon(PUSH+path,new Blob([data],{type:'text/plain'})))return}catch(e){}
+  fetch(PUSH+path,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:data}).catch(()=>{})}
+function planList(){const list=((window.blobbitPredict&&window.blobbitPredict())||[]).slice();if(testAt>Date.now())list.push({at:testAt,msg:'Test alert: Blobbit alerts are working!',p:9});return list.sort((a,b)=>a.at-b.at)}
+function pushPlan(){if(!subEp)return;const list=planList();
+  try{caches.open('blobbit-push').then(c=>c.put('./push-msgs',new Response(JSON.stringify(list))))}catch(e){}
+  beacon('/schedule',{times:list.map(x=>x.at)})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pushPlan();else{beacon('/cancel',{});if(testAt>Date.now())pushPlan()}});
+addEventListener('pagehide',pushPlan);
+pushSub().then(s=>{if(s)beacon('/cancel',{})});
+$('testBtn').onclick=()=>{if(!subEp)return;testAt=Date.now()+60000;pushPlan();note('Test alert coming in about 1 minute. You can close the app to check it arrives.')};
 const WORDS={hungry:'is hungry',bored:'is bored',sick:'is sick',messy:'made a mess',calling:'is calling for you'};
 window.blobbitAlert=(name,list)=>{if(perm()!=='granted'||!list.length||pushOn)return;const body=name+' '+list.map(x=>WORDS[x]||x).join(' and ')+'.';
   const opt={body,icon:'icon-192.png',badge:'icon-192.png',tag:'blobbit',renotify:true,vibrate:[80,60,80]};
@@ -123,7 +134,7 @@ open(os.path.join(out,'manifest.webmanifest'),'w').write('''{
   ]
 }
 ''')
-open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v25';
+open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v26';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
