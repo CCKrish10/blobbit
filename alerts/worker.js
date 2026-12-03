@@ -22,6 +22,13 @@ function cors(req) {
 }
 const json = (req, body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...cors(req) } });
 
+// Only real browser push services, so the service can't be used to send
+// requests to any other site.
+const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^updates\.push\.services\.mozilla\.com$/, /^web\.push\.apple\.com$/, /\.notify\.windows\.com$/];
+function pushHost(ep) {
+  try { const u = new URL(ep); return u.protocol === 'https:' && PUSH_HOSTS.some(r => r.test(u.hostname)) } catch (e) { return false }
+}
+
 async function subId(endpoint) {
   return b64u(await crypto.subtle.digest('SHA-256', enc(endpoint)));
 }
@@ -38,7 +45,7 @@ export default {
       let body;
       try { body = await req.json() } catch (e) { return json(req, { error: 'bad json' }, 400) }
       const ep = body && body.sub && body.sub.endpoint;
-      if (typeof ep !== 'string' || !/^https:\/\//.test(ep) || ep.length > 1000) return json(req, { error: 'bad subscription' }, 400);
+      if (typeof ep !== 'string' || ep.length > 1000 || !pushHost(ep)) return json(req, { error: 'bad subscription' }, 400);
       const stub = env.PETS.get(env.PETS.idFromName(await subId(ep)));
       const r = await stub.fetch('https://do' + url.pathname, { method: 'POST', body: JSON.stringify(body) });
       return json(req, await r.json(), r.status);
