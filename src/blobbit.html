@@ -856,6 +856,31 @@ let armed=0;
 $('reset').onclick=()=>{const r=$('reset');if(Date.now()<armed){armed=0;r.textContent='Start over';openOv('new','Mochi',famOf(S));return}
   armed=Date.now()+3000;r.textContent='Tap again to confirm';setTimeout(()=>{if(Date.now()>=armed)r.textContent='Start over'},3100)};
 
+// Predicts when the pet will next need you, for alerts while the app is closed.
+function predictNeeds(){if(!S||S.stage==='egg'||S.stage==='dead')return[];
+  const fe=famOf(S),q={hunger:S.hunger,happy:S.happy,energy:S.energy,poop:S.poop,poopT:S.poopT,asleep:S.asleep},nm=S.name,out=[],seen={};
+  const PRI={starving:5,lonely:5,sick:4,hungry:3,bored:2,messy:1};
+  const add=(k,at,msg)=>{if(seen[k])return;seen[k]=1;const d=new Date(at),h=d.getHours();
+    if(PRI[k]<5&&(h>=22||h<7)){if(h>=22)d.setDate(d.getDate()+1);d.setHours(7,30,0,0);at=d.getTime()}out.push({at,msg,p:PRI[k]})};
+  if(S.sick)add('sick',Date.now()+30*60000,nm+' is still sick and needs medicine.');
+  if(S.hunger<20)add('hungry',Date.now()+30*60000,nm+' is hungry!');
+  if(S.happy<20)add('bored',Date.now()+30*60000,nm+' is bored. Come and play!');
+  if(S.poop>=2)add('messy',Date.now()+30*60000,nm+"'s home is messy. Time to clean!");
+  let clock=S.clock,real=Date.now();const per=60000/(S.speed||1);
+  for(let i=0;i<4320&&real<Date.now()+3*864e5;i++){clock+=60000;real+=per;
+    const h=new Date(clock).getHours(),bed=fe==='star'?(h>=1&&h<10):(h>=22||h<7);
+    if(!q.asleep&&(bed||q.energy<=5||(!S.lights&&q.energy<95)))q.asleep=true;else if(q.asleep&&!bed&&(q.energy>=100||(S.lights&&q.energy>=30)))q.asleep=false;
+    const a=q.asleep;q.hunger-=(a?3:8)*(fe==='ember'?1.25:1)/60;q.happy-=((a?2:6)*(S.trait==='Sunny'?.75:1)+(a&&S.lights?5:0)+(fe==='prism'&&(q.hunger<50||q.energy<50)?3:0))/60;
+    q.energy=Math.max(0,Math.min(100,q.energy+(a?25/60:-(S.weight>=25?10:7)/60)));
+    if(!a&&++q.poopT>=(fe==='tide'?120:180)){q.poopT=0;if(q.poop<4)q.poop++}
+    if(q.hunger<20)add('hungry',real,nm+' is hungry!');
+    if(q.happy<20)add('bored',real,nm+' is bored. Come and play!');
+    if(q.poop>=2)add('messy',real,nm+' made a mess. Time to clean!');
+    if(q.hunger<=0)add('starving',real,nm+' has run out of food and is getting weak!');
+    if(q.happy<=0)add('lonely',real,nm+' is very lonely and getting weak!');
+    if(Object.keys(seen).length>=5)break}
+  return out.sort((x,y)=>x.at-y.at)}
+window.blobbitPredict=predictNeeds;
 function start(hot){
   S=(hot&&hot.S&&hot.S.v===1)?hot.S:load();
   checkUnlocks(true);if(!S){S=null;openOv('new','Mochi','meadow')}else{const since=S.clock;advance();awaySummary(since,(S.clock-since)/60000)}

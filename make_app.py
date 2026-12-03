@@ -60,8 +60,10 @@ assert '  <section class="panel" aria-labelledby="frH">' in rest
 import re
 panel=panel.replace('__VER__',re.search(r"CACHE='blobbit-v(\d+)'",s_self:=open(__file__).read()).group(1))
 rest=rest.replace('  <section class="panel" aria-labelledby="frH">',panel,1)
+PUSH_URL='https://blobbit.ksworkersdev.workers.dev'
 appjs='''<script>
 {
+const PUSH='__PUSH__';
 const $=id=>document.getElementById(id),note=t=>{$('appNote').textContent=t};
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -80,15 +82,28 @@ $('appStatus').textContent=standalone?'Running as an app. It works offline too.'
 const perm=()=>('Notification' in window)?Notification.permission:'unsupported';
 function showAlertState(){const p=perm();$('alertBtn').textContent=p==='granted'?'Alerts on':'Turn on alerts';$('alertBtn').disabled=p==='granted'||p==='unsupported';
   if(p==='unsupported')note(ios&&!standalone?'Add Blobbit to your home screen first to use alerts.':'This browser cannot show alerts.');if(p==='denied')note('Alerts are blocked. Allow notifications for this site in your browser settings.')}
-$('alertBtn').onclick=async()=>{if(!('Notification' in window))return showAlertState();const r=await Notification.requestPermission();showAlertState();if(r==='granted')note('Alerts on. You will get one when your pet needs you while the app is open or in the background.')};
+$('alertBtn').onclick=async()=>{if(!('Notification' in window))return showAlertState();const r=await Notification.requestPermission();showAlertState();if(r==='granted'){let ok=false;try{ok=!!(await pushSub())}catch(e){}note(ok?'Alerts on. You will get one when your pet needs you, even with the app closed.':'Alerts on. You will get one when your pet needs you while the app is open or in the background.')}};
 showAlertState();
+const b64k=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const r=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+let pushOn=false;
+async function pushSub(ask){if(!PUSH||!('PushManager' in window)||perm()!=='granted')return null;const r=reg||await navigator.serviceWorker.ready;reg=r;
+  let sub=await r.pushManager.getSubscription();
+  if(!sub){const k=(await (await fetch(PUSH+'/key')).json()).key;sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64k(k)})}
+  pushOn=true;return sub}
+async function pushSend(path,body){try{const sub=await pushSub();if(!sub)return;await fetch(PUSH+path,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({sub:{endpoint:sub.endpoint},...body})})}catch(e){}}
+async function pushPlan(){const list=(window.blobbitPredict&&window.blobbitPredict())||[];
+  try{const c=await caches.open('blobbit-push');await c.put('./push-msgs',new Response(JSON.stringify(list)))}catch(e){}
+  pushSend('/schedule',{times:list.map(x=>x.at)})}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pushPlan();else pushSend('/cancel',{})});
+if(perm()==='granted')pushSub().then(()=>pushSend('/cancel',{})).catch(()=>{});
 const WORDS={hungry:'is hungry',bored:'is bored',sick:'is sick',messy:'made a mess',calling:'is calling for you'};
-window.blobbitAlert=(name,list)=>{if(perm()!=='granted'||!list.length)return;const body=name+' '+list.map(x=>WORDS[x]||x).join(' and ')+'.';
+window.blobbitAlert=(name,list)=>{if(perm()!=='granted'||!list.length||pushOn)return;const body=name+' '+list.map(x=>WORDS[x]||x).join(' and ')+'.';
   const opt={body,icon:'icon-192.png',badge:'icon-192.png',tag:'blobbit',renotify:true,vibrate:[80,60,80]};
   (reg?reg.showNotification('Blobbit needs you',opt):Promise.reject()).catch(()=>{try{new Notification('Blobbit needs you',opt)}catch(e){}})};
 }
 </script>
 '''
+appjs=appjs.replace('__PUSH__',PUSH_URL)
 html=head+headpart[headpart.index('<title>'):]+'\n</head><body>\n'+rest+'\n'+appjs+'</body></html>\n'
 open(os.path.join(out,'index.html'),'w').write(html)
 open(os.path.join(out,'manifest.webmanifest'),'w').write('''{
@@ -108,13 +123,16 @@ open(os.path.join(out,'manifest.webmanifest'),'w').write('''{
   ]
 }
 ''')
-open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v24';
+open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v25';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
   if(r.mode==='navigate'){e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put('./index.html',cp));return res}).catch(()=>caches.match('./index.html')));return}
   e.respondWith(caches.match(r).then(hit=>{const net=fetch(r).then(res=>{if(res&&(res.ok||res.type==='opaque')){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp))}return res}).catch(()=>hit);return hit||net}))});
+self.addEventListener('push',e=>{e.waitUntil(caches.open('blobbit-push').then(c=>c.match('./push-msgs')).then(r=>r?r.json():[]).catch(()=>[]).then(list=>{
+  const now=Date.now(),due=list.filter(x=>x.at<=now+300000).sort((a,b)=>(b.p||0)-(a.p||0)||b.at-a.at);const body=due.length?due[0].msg:'Your pet needs you!';
+  return self.registration.showNotification('Blobbit needs you',{body,icon:'icon-192.png',badge:'icon-192.png',tag:'blobbit',renotify:true,vibrate:[80,60,80]})}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if('focus' in c)return c.focus()}return self.clients.openWindow('./')}))});
 ''')
 if not os.path.exists(os.path.join(out,'README.md')): open(os.path.join(out,'README.md'),'w').write('''# Blobbit Pocket Pet
