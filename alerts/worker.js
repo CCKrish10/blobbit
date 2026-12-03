@@ -41,7 +41,7 @@ export default {
       const k = env.KEYS.get(env.KEYS.idFromName('vapid'));
       return json(req, { key: await (await k.fetch('https://do/public')).text() });
     }
-    if (req.method === 'POST' && (url.pathname === '/schedule' || url.pathname === '/cancel')) {
+    if (req.method === 'POST' && (url.pathname === '/schedule' || url.pathname === '/cancel' || url.pathname === '/status')) {
       let body;
       try { body = await req.json() } catch (e) { return json(req, { error: 'bad json' }, 400) }
       const ep = body && body.sub && body.sub.endpoint;
@@ -86,6 +86,9 @@ export class Pet {
   constructor(state, env) { this.state = state; this.env = env }
   async fetch(req) {
     const url = new URL(req.url), body = await req.json();
+    if (url.pathname === '/status') {
+      return Response.json({ times: (await this.state.storage.get('times')) || [], last: (await this.state.storage.get('last')) || null, got: (await this.state.storage.get('got')) || null, alarm: await this.state.storage.getAlarm() });
+    }
     if (url.pathname === '/cancel') {
       await this.state.storage.delete('times');
       await this.state.storage.deleteAlarm();
@@ -97,6 +100,7 @@ export class Pet {
       .sort((a, b) => a - b).slice(0, MAX_TIMES);
     await this.state.storage.put('sub', { endpoint: body.sub.endpoint });
     await this.state.storage.put('times', times);
+    await this.state.storage.put('got', { at: now, n: times.length });
     if (times.length) await this.state.storage.setAlarm(times[0]); else await this.state.storage.deleteAlarm();
     return Response.json({ ok: true, scheduled: times.length });
   }
@@ -105,7 +109,9 @@ export class Pet {
     let times = (await this.state.storage.get('times')) || [];
     const now = Date.now();
     if (sub && times.some(t => t <= now + 300000)) {
-      const res = await this.push(sub.endpoint);
+      let res;
+      try { res = await this.push(sub.endpoint) } catch (e) { res = { status: 0, text: async () => String(e && e.message || e) } }
+      await this.state.storage.put('last', { at: now, status: res.status, info: (await res.text()).slice(0, 200) });
       if (res.status === 404 || res.status === 410) { await this.state.storage.deleteAll(); return }
     }
     times = times.filter(t => t > now + 300000);

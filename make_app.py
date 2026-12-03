@@ -105,7 +105,12 @@ function pushPlan(){if(!subEp)return;const list=planList();
   beacon('/schedule',{times:list.map(x=>x.at)})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pushPlan();else{beacon('/cancel',{});if(testAt>Date.now())pushPlan()}});
 addEventListener('pagehide',pushPlan);
-pushSub().then(s=>{if(s)beacon('/cancel',{})});
+const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+async function pushCheck(){if(!subEp)return;try{const r=await (await fetch(PUSH+'/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({sub:{endpoint:subEp}})})).json();
+  let t='Closed-app alerts: on. ';t+=r.got?`Last plan reached the service at ${hm(r.got.at)} (${r.got.n} alert${r.got.n===1?'':'s'}). `:'The service has not had a plan from this phone yet. ';
+  if(r.last)t+=`Last alert sent ${hm(r.last.at)}: ${r.last.status>=200&&r.last.status<300?'delivered to Google':'failed, code '+r.last.status+' '+(r.last.info||'')}.`;pstat(t)}catch(e){pstat('Closed-app alerts: on, but the alert service could not be reached ('+(e&&e.message||e)+').')}}
+pushSub().then(async s=>{if(s){await pushCheck();beacon('/cancel',{})}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(pushCheck,1500)});
 $('testBtn').onclick=()=>{if(!subEp)return;testAt=Date.now()+60000;pushPlan();note('Test alert coming in about 1 minute. You can close the app to check it arrives.')};
 const WORDS={hungry:'is hungry',bored:'is bored',sick:'is sick',messy:'made a mess',calling:'is calling for you'};
 window.blobbitAlert=(name,list)=>{if(perm()!=='granted'||!list.length||pushOn)return;const body=name+' '+list.map(x=>WORDS[x]||x).join(' and ')+'.';
@@ -134,7 +139,7 @@ open(os.path.join(out,'manifest.webmanifest'),'w').write('''{
   ]
 }
 ''')
-open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v26';
+open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v27';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
