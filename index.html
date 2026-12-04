@@ -235,7 +235,7 @@ details li{margin-bottom:4px}
     <div class="note" id="appNote" aria-live="polite"></div>
     <p class="note" id="pushStat"></p>
     <div class="ctrl"><button class="pill" id="testBtn" hidden>Send test alert</button></div>
-    <p class="note" id="appVer">App version: 28</p>
+    <p class="note" id="appVer">App version: 29</p>
   </section>
 
   <section class="panel" aria-labelledby="frH"><h2 id="frH">Friends</h2>
@@ -475,7 +475,7 @@ const ACT={
  clean(){if(!S.poop){play('shake');return say('Already clean')}play('clean',{old:S.poop});S.poop=0;S.happy=clamp(S.happy+3);bump('happy');say(S.asleep?'Cleaned up quietly. Still asleep':'Scrub scrub... clean!')},
  heal(){if(!S.sick){play('shake');return say("It isn't sick")}play('heal');S.sick=false;S.health=clamp(S.health+10);S.happy=clamp(S.happy-5);bump('health');setTimeout(()=>pop('+Health','#2e8f5a'),1200);say(S.asleep?'Medicine given. It sleeps on':'Medicine! Yuck, but better')},
  talk(){talkMenu=true;renderBtns()},
- light(){S.lights=!S.lights;if(!S.lights)play('yawn');else if(!S.asleep||S.energy>=30)play('wake');say(S.lights?'Light on':'Light off... yawn')},
+ light(){S.lights=!S.lights;if(S.lights)setTimeout(()=>{wakeNow();renderBtns()},1200);if(!S.lights)play('yawn');else if(!S.asleep||S.energy>=30)play('wake');say(S.lights?'Light on':'Light off... yawn')},
 };
 let feedMenu=false,talkMenu=false,gameMenu=false,visitor=null;
 function scold(){talkMenu=false;
@@ -865,7 +865,8 @@ $('saveLoad').onclick=()=>{const t=$('saveIn').value.trim();let v;try{if(!t.star
   if(S&&S.stage!=='dead'&&Date.now()>loadArm){loadArm=Date.now()+4000;return $('saveNote').textContent=`This replaces ${S.name}. Tap Load again to confirm.`}
   const n=v.S;n.name=n.name.slice(0,14);n.last=Date.now();n.log=[];if(!(n.pal>=0&&n.pal<4))n.pal=0;S=n;jset(GKEY,Array.isArray(v.g)?v.g.slice(0,30):[]);if(!FAM[n.egg]||n.egg==='__proto__')n.egg='meadow';jset(DKEY,cleanDex(v.d));{const e=v.e&&typeof v.e==='object'?v.e:{};jset(EKEY,{u:Array.isArray(e.u)?e.u.filter(k=>EGGN.includes(k)):['meadow'],wins:Math.max(0,Math.min(999,+e.wins||0))})}checkUnlocks(true);applyLook();jset(FKEY,Array.isArray(v.f)?v.f.slice(0,40):[]);
   game=null;act=null;visitor=null;feedMenu=talkMenu=gameMenu=false;$('ov').hidden=true;save();renderGraves();renderBook();renderBtns();$('saveIn').value='';$('saveNote').textContent=S.name+' is here!'};
-function setSpeed(v){if(!S)return;advance();S.speed=v;if(v===1){S.clock=Date.now();S.acc=0}save();ui()}
+function wakeNow(){if(!S||!S.asleep||S.stage==='egg'||S.stage==='dead')return;const h=new Date(S.clock).getHours(),bed=famOf(S)==='star'?(h>=1&&h<10):(h>=22||h<7);if(!bed&&(S.energy>=100||(S.lights&&S.energy>=30))){S.asleep=false;logE(S,'woke up');play('wake');say('Good morning!')}}
+function setSpeed(v){if(!S)return;advance();S.speed=v;if(v===1){S.clock=Date.now();S.acc=0;wakeNow()}save();renderBtns()}
 $('spd1').onclick=()=>setSpeed(1);$('spd60').onclick=()=>setSpeed(60);
 let armed=0;
 $('reset').onclick=()=>{const r=$('reset');if(Date.now()<armed){armed=0;r.textContent='Start over';openOv('new','Mochi',famOf(S));return}
