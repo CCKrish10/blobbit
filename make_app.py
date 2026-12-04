@@ -109,7 +109,7 @@ function beacon(path,body){if(!PUSH||!subEp)return;const data=JSON.stringify({su
   fetch(PUSH+path,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:data}).catch(()=>{})}
 function planList(){const list=((window.blobbitPredict&&window.blobbitPredict())||[]).slice();if(testAt>Date.now())list.push({at:testAt,msg:'Test alert: Blobbit alerts are working!',p:9});return list.sort((a,b)=>a.at-b.at)}
 function pushPlan(){if(!subEp)return;const list=planList();
-  try{caches.open('blobbit-push').then(c=>c.put('./push-msgs',new Response(JSON.stringify(list))))}catch(e){}
+  try{caches.open('blobbit-push').then(c=>c.put('./push-msgs',new Response(JSON.stringify(list))).then(()=>c.delete('./push-shown')))}catch(e){}
   beacon('/schedule',{times:list.map(x=>x.at)})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pushPlan();else{beacon('/cancel',{});if(testAt>Date.now())pushPlan()}});
 addEventListener('pagehide',pushPlan);
@@ -147,16 +147,20 @@ open(os.path.join(out,'manifest.webmanifest'),'w').write('''{
   ]
 }
 ''')
-open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v33';
+open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v34';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
   if(r.mode==='navigate'){e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put('./index.html',cp));return res}).catch(()=>caches.match('./index.html')));return}
   e.respondWith(caches.match(r).then(hit=>{const net=fetch(r).then(res=>{if(res&&(res.ok||res.type==='opaque')){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp))}return res}).catch(()=>hit);return hit||net}))});
-self.addEventListener('push',e=>{e.waitUntil(caches.open('blobbit-push').then(c=>c.match('./push-msgs')).then(r=>r?r.json():[]).catch(()=>[]).then(list=>{
-  const now=Date.now(),due=list.filter(x=>x.at<=now+300000).sort((a,b)=>(b.p||0)-(a.p||0)||b.at-a.at);const body=due.length?due[0].msg:'Your pet needs you!';
-  return self.registration.showNotification('Blobbit needs you',{body,icon:'icon-192.png',badge:'icon-192.png',tag:'blobbit',renotify:true,vibrate:[80,60,80]})}))});
+self.addEventListener('push',e=>{e.waitUntil(caches.open('blobbit-push').then(async c=>{
+  const rd=async k=>{try{const r=await c.match(k);return r?await r.json():[]}catch(x){return[]}};
+  const list=await rd('./push-msgs'),shown=await rd('./push-shown'),now=Date.now(),key=x=>x.at+'|'+x.msg;
+  let due=list.filter(x=>x.at<=now+90000&&!shown.includes(key(x))).sort((a,b)=>(b.p||0)-(a.p||0)||a.at-b.at);
+  await c.put('./push-shown',new Response(JSON.stringify(shown.concat(due.map(key)))));
+  const body=due.length?due.slice(0,3).map(x=>x.msg).join(' '):'Your pet needs you!';
+  return self.registration.showNotification('Blobbit needs you',{body,icon:'icon-192.png',badge:'icon-192.png',tag:'blobbit-'+now,vibrate:[80,60,80]})}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if('focus' in c)return c.focus()}return self.clients.openWindow('./')}))});
 ''')
 if not os.path.exists(os.path.join(out,'README.md')): open(os.path.join(out,'README.md'),'w').write('''# Blobbit Pocket Pet

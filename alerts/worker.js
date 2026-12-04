@@ -108,13 +108,13 @@ export class Pet {
     const sub = await this.state.storage.get('sub');
     let times = (await this.state.storage.get('times')) || [];
     const now = Date.now();
-    if (sub && times.some(t => t <= now + 300000)) {
+    if (sub && times.some(t => t <= now + 90000)) {
       let res;
       try { res = await this.push(sub.endpoint) } catch (e) { res = { status: 0, text: async () => String(e && e.message || e) } }
       await this.state.storage.put('last', { at: now, status: res.status, info: (await res.text()).slice(0, 200) });
       if (res.status === 404 || res.status === 410) { await this.state.storage.delete(['sub', 'times']); return }
     }
-    times = times.filter(t => t > now + 300000);
+    times = times.filter(t => t > now + 90000);
     await this.state.storage.put('times', times);
     if (times.length) await this.state.storage.setAlarm(times[0]);
   }

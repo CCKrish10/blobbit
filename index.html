@@ -243,7 +243,7 @@ details li{margin-bottom:4px}
     <div class="note" id="appNote" aria-live="polite"></div>
     <p class="note" id="pushStat"></p>
     <div class="ctrl"><button class="pill" id="testBtn" hidden>Send test alert</button></div>
-    <p class="note" id="appVer">App version: 33</p>
+    <p class="note" id="appVer">App version: 34</p>
   </section>
 
   <section class="panel" aria-labelledby="frH"><h2 id="frH">Friends</h2>
@@ -981,7 +981,7 @@ function beacon(path,body){if(!PUSH||!subEp)return;const data=JSON.stringify({su
   fetch(PUSH+path,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:data}).catch(()=>{})}
 function planList(){const list=((window.blobbitPredict&&window.blobbitPredict())||[]).slice();if(testAt>Date.now())list.push({at:testAt,msg:'Test alert: Blobbit alerts are working!',p:9});return list.sort((a,b)=>a.at-b.at)}
 function pushPlan(){if(!subEp)return;const list=planList();
-  try{caches.open('blobbit-push').then(c=>c.put('./push-msgs',new Response(JSON.stringify(list))))}catch(e){}
+  try{caches.open('blobbit-push').then(c=>c.put('./push-msgs',new Response(JSON.stringify(list))).then(()=>c.delete('./push-shown')))}catch(e){}
   beacon('/schedule',{times:list.map(x=>x.at)})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pushPlan();else{beacon('/cancel',{});if(testAt>Date.now())pushPlan()}});
 addEventListener('pagehide',pushPlan);
