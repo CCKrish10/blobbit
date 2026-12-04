@@ -262,7 +262,7 @@ details li{margin-bottom:4px}
       <li>New eggs unlock as you play: Ember when any pet grows up, Tide after 15 mini-game wins, Star when a pet gets the great-care form, and Prism once you have found all 12 other grown forms.</li>
       <li>Each family has three grown forms: one for great care and good manners, one for decent care, and one after many care slips. Find all three to unlock that family's casing.</li>
       <li>It beeps when it needs you while this page is open. A web page can't send phone alerts once it's closed, so check in.</li>
-      <li>Progress saves on this device. Fast x60 turns one real minute into one game hour, also while the page is closed.</li>
+      <li>Progress saves on this device. Fast x60 turns one real minute into one game hour, also while the page is closed. On Fast x60 the pet follows its own game clock, shown on the screen, so it may be night in the game during your day. Switching back to Real time puts the game clock back in step with yours.</li>
     </ul>
   </details>
 </main>
@@ -739,7 +739,7 @@ function ui(){muteUI();if(S&&!nameDirty&&$('nameIn').value!==S.name)petLook();
   $('iGen').textContent='Gen '+S.gen;$('iTrait').textContent=S.trait||'None';$('iSnack').textContent=S.stage==='egg'?'-':S.snacks+' / 4';
   const off=S.stage==='egg'||S.stage==='dead';
   document.querySelectorAll('#btns button').forEach(b=>{const a=b.dataset.a;b.disabled=(off&&a!=='egg')||(S.asleep&&!['light','clean','heal','left','right','back','cl','cr','m0','m1','m2'].includes(a))||(!!game&&game.type==='memory'&&/^m\d$/.test(a)&&game.phase!=='input')});
-  $('spd1').setAttribute('aria-pressed',S.speed===1);$('spd60').setAttribute('aria-pressed',S.speed===60);$('spdBadge').hidden=S.speed!==60;syncSegs();
+  $('spd1').setAttribute('aria-pressed',S.speed===1);$('spd60').setAttribute('aria-pressed',S.speed===60);$('spdBadge').hidden=S.speed!==60;if(S.speed===60){const t='FAST x60 · '+new Date(S.clock).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});if($('spdBadge').textContent!==t)$('spdBadge').textContent=t}syncSegs();
   const ov=$('ov');
 }
 let ovMode='new',ovEgg='meadow';
@@ -850,7 +850,7 @@ $('saveLoad').onclick=()=>{const t=$('saveIn').value.trim();let v;try{if(!t.star
   if(S&&S.stage!=='dead'&&Date.now()>loadArm){loadArm=Date.now()+4000;return $('saveNote').textContent=`This replaces ${S.name}. Tap Load again to confirm.`}
   const n=v.S;n.name=n.name.slice(0,14);n.last=Date.now();n.log=[];if(!(n.pal>=0&&n.pal<4))n.pal=0;S=n;jset(GKEY,Array.isArray(v.g)?v.g.slice(0,30):[]);if(!FAM[n.egg]||n.egg==='__proto__')n.egg='meadow';jset(DKEY,cleanDex(v.d));{const e=v.e&&typeof v.e==='object'?v.e:{};jset(EKEY,{u:Array.isArray(e.u)?e.u.filter(k=>EGGN.includes(k)):['meadow'],wins:Math.max(0,Math.min(999,+e.wins||0))})}checkUnlocks(true);applyLook();jset(FKEY,Array.isArray(v.f)?v.f.slice(0,40):[]);
   game=null;act=null;visitor=null;feedMenu=talkMenu=gameMenu=false;$('ov').hidden=true;save();renderGraves();renderBook();renderBtns();$('saveIn').value='';$('saveNote').textContent=S.name+' is here!'};
-function setSpeed(v){if(!S)return;advance();S.speed=v;save();ui()}
+function setSpeed(v){if(!S)return;advance();S.speed=v;if(v===1){S.clock=Date.now();S.acc=0}save();ui()}
 $('spd1').onclick=()=>setSpeed(1);$('spd60').onclick=()=>setSpeed(60);
 let armed=0;
 $('reset').onclick=()=>{const r=$('reset');if(Date.now()<armed){armed=0;r.textContent='Start over';openOv('new','Mochi',famOf(S));return}
