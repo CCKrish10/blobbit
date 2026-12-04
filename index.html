@@ -243,7 +243,7 @@ details li{margin-bottom:4px}
     <div class="note" id="appNote" aria-live="polite"></div>
     <p class="note" id="pushStat"></p>
     <div class="ctrl"><button class="pill" id="testBtn" hidden>Send test alert</button></div>
-    <p class="note" id="appVer">App version: 32</p>
+    <p class="note" id="appVer">App version: 33</p>
   </section>
 
   <section class="panel" aria-labelledby="frH"><h2 id="frH">Friends</h2>
@@ -825,19 +825,19 @@ document.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{look.big=+b.dat
 $('stickSave').onclick=()=>{look.stick=$('stickIn').value.trim().slice(0,10);saveLook();$('cuNote').textContent='Sticker updated.'};
 $('nameIn').addEventListener('input',()=>{nameDirty=true});
 $('nameSave').onclick=()=>{nameDirty=false;const n=$('nameIn').value.trim().slice(0,14);if(!S||!n)return;S.name=n;save();ui();$('cuNote').textContent='Your pet is now called '+n+'.'};
-(function(){let st={};try{st=JSON.parse(localStorage.getItem('blobbit-folds')||'{}')}catch(e){}
+const st0=()=>{try{return JSON.parse(localStorage.getItem('blobbit-folds2')||'{}')}catch(e){return{}}};
+(function(){let st={};try{st=JSON.parse(localStorage.getItem('blobbit-folds2')||'{}')}catch(e){}
   const tog='<span class="tog"><span class="tog-o">Show</span><span class="tog-c">Hide</span><i></i></span>';
   const fold=(el,key,title,h2,shut)=>{if(!el||!el.parentNode)return;const d=document.createElement('details');d.className=(el.tagName==='SECTION'?el.className+' ':'')+'fold';
     const sm=document.createElement('summary');if(h2){sm.appendChild(h2)}else{const h=document.createElement('h2');h.textContent=title;sm.appendChild(h)}sm.insertAdjacentHTML('beforeend',tog);d.appendChild(sm);
     el.parentNode.insertBefore(d,el);if(el.tagName==='SECTION'){while(el.firstChild)d.appendChild(el.firstChild);el.remove()}else d.appendChild(el);
-    d.open=key in st?st[key]:!shut;d.addEventListener('toggle',()=>{st[key]=d.open;try{localStorage.setItem('blobbit-folds',JSON.stringify(st))}catch(e){}})};
-  fold(document.querySelector('.info'),'info','Pet details');
+    d.open=!!st[key];d.addEventListener('toggle',()=>{st=st0();st[key]=d.open;try{localStorage.setItem('blobbit-folds2',JSON.stringify(st))}catch(e){}})};
   document.querySelectorAll('section[aria-labelledby]').forEach(sec=>{const h=document.getElementById(sec.getAttribute('aria-labelledby'));if(h&&h.parentNode===sec){sec.removeChild(h);fold(sec,h.id,'',h)}});
   const how=[...document.querySelectorAll('details:not(.card)')].find(d=>{const s=d.querySelector('summary');return s&&/look after/i.test(s.textContent)});
   if(how){const s=how.querySelector('summary'),h=document.createElement('h2');h.textContent=s.textContent.trim();s.textContent='';s.appendChild(h);s.insertAdjacentHTML('beforeend',tog);how.classList.add('panel','fold');
-    if('how' in st)how.open=st.how;how.addEventListener('toggle',()=>{st.how=how.open;try{localStorage.setItem('blobbit-folds',JSON.stringify(st))}catch(e){}})}})();
-try{if(localStorage.getItem('blobbit-cu')==='1')$('cuBox').open=true}catch(e){}
-$('cuBox').addEventListener('toggle',()=>{try{localStorage.setItem('blobbit-cu',$('cuBox').open?'1':'0')}catch(e){}});
+    how.open=!!st.how;how.addEventListener('toggle',()=>{st=st0();st.how=how.open;try{localStorage.setItem('blobbit-folds2',JSON.stringify(st))}catch(e){}})}})();
+try{if(st0().cuH)$('cuBox').open=true}catch(e){}
+$('cuBox').addEventListener('toggle',()=>{try{const o=st0();o.cuH=$('cuBox').open;localStorage.setItem('blobbit-folds2',JSON.stringify(o))}catch(e){}});
 $('lookReset').onclick=()=>{look={...LOOK0};saveLook();$('cuNote').textContent='Appearance reset.'};
 applyLook();
 $('star').innerHTML=svgIcon(["...k...","..kyk..","kkyyykk","kyyyyyk",".kyyyk.","kyk.kyk","kk...kk"]);
