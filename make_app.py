@@ -91,7 +91,8 @@ function showAlertState(){const p=perm(),w=wantGet(),b=$('alertBtn');
   else if(w&&p!=='granted')note('Your phone or browser switched alerts off. Tap Turn alerts back on.')}
 async function alertsOff(){wantSet(false);beacon('/cancel',{});try{const r=reg||await navigator.serviceWorker.ready;const sub=await r.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
   pushOn=false;subEp=null;testAt=0;$('testBtn').hidden=true;pstat('Closed-app alerts: off.');showAlertState();note('Alerts off. Tap Turn on alerts to get them again.')}
-$('alertBtn').onclick=async()=>{if(perm()==='granted'&&wantGet())return alertsOff();if(!('Notification' in window))return showAlertState();
+let offArm=0;
+$('alertBtn').onclick=async()=>{if(perm()==='granted'&&wantGet()){if(Date.now()<offArm){offArm=0;return alertsOff()}offArm=Date.now()+4000;$('alertBtn').textContent='Tap again to turn off';note('Alerts stay on unless you tap again.');setTimeout(()=>{if(offArm&&Date.now()>=offArm){offArm=0;showAlertState();note('')}},4100);return}if(!('Notification' in window))return showAlertState();
   const r=await Notification.requestPermission();if(r==='granted')wantSet(true);showAlertState();if(r==='granted'){const ok=!!(await pushSub());note(ok?'Alerts on. They stay on until you tap Turn off alerts.':'Alerts on while the app is open or in the background.')}};
 showAlertState();
 const b64k=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const r=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -148,7 +149,7 @@ open(os.path.join(out,'manifest.webmanifest'),'w').write('''{
   ]
 }
 ''')
-open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v36';
+open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v37';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

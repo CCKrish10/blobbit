@@ -243,7 +243,7 @@ details li{margin-bottom:4px}
     <div class="note" id="appNote" aria-live="polite"></div>
     <p class="note" id="pushStat"></p>
     <div class="ctrl"><button class="pill" id="testBtn" hidden>Send test alert</button></div>
-    <p class="note" id="appVer">App version: 36</p>
+    <p class="note" id="appVer">App version: 37</p>
   </section>
 
   <section class="panel" aria-labelledby="frH"><h2 id="frH">Friends</h2>
@@ -965,7 +965,8 @@ function showAlertState(){const p=perm(),w=wantGet(),b=$('alertBtn');
   else if(w&&p!=='granted')note('Your phone or browser switched alerts off. Tap Turn alerts back on.')}
 async function alertsOff(){wantSet(false);beacon('/cancel',{});try{const r=reg||await navigator.serviceWorker.ready;const sub=await r.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
   pushOn=false;subEp=null;testAt=0;$('testBtn').hidden=true;pstat('Closed-app alerts: off.');showAlertState();note('Alerts off. Tap Turn on alerts to get them again.')}
-$('alertBtn').onclick=async()=>{if(perm()==='granted'&&wantGet())return alertsOff();if(!('Notification' in window))return showAlertState();
+let offArm=0;
+$('alertBtn').onclick=async()=>{if(perm()==='granted'&&wantGet()){if(Date.now()<offArm){offArm=0;return alertsOff()}offArm=Date.now()+4000;$('alertBtn').textContent='Tap again to turn off';note('Alerts stay on unless you tap again.');setTimeout(()=>{if(offArm&&Date.now()>=offArm){offArm=0;showAlertState();note('')}},4100);return}if(!('Notification' in window))return showAlertState();
   const r=await Notification.requestPermission();if(r==='granted')wantSet(true);showAlertState();if(r==='granted'){const ok=!!(await pushSub());note(ok?'Alerts on. They stay on until you tap Turn off alerts.':'Alerts on while the app is open or in the background.')}};
 showAlertState();
 const b64k=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const r=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))};
