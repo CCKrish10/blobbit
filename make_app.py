@@ -87,7 +87,7 @@ function showAlertState(){const p=perm();$('alertBtn').textContent=p==='granted'
 $('alertBtn').onclick=async()=>{if(!('Notification' in window))return showAlertState();const r=await Notification.requestPermission();showAlertState();if(r==='granted'){const ok=!!(await pushSub());note(ok?'Alerts on. You will get one when your pet needs you, even with the app closed.':'Alerts on. You will get one when your pet needs you while the app is open or in the background.')}};
 showAlertState();
 const b64k=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const r=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))};
-let pushOn=false,subEp=null,testAt=0;
+let pushOn=false,subEp=null,testAt=0;try{testAt=+localStorage.getItem('blobbit-test')||0}catch(e){}
 const pstat=t=>{const el=$('pushStat');if(el)el.textContent=t};
 async function pushSub(){if(!PUSH)return null;
   if(!('PushManager' in window)||!('serviceWorker' in navigator)){pstat('Closed-app alerts: this browser cannot receive them.');return null}
@@ -109,10 +109,10 @@ const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
 async function pushCheck(){if(!subEp)return;try{const r=await (await fetch(PUSH+'/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({sub:{endpoint:subEp}})})).json();
   let t='Closed-app alerts: on. ';t+=r.got?`Last plan reached the service at ${hm(r.got.at)} (${r.got.n} alert${r.got.n===1?'':'s'}). `:'The service has not had a plan from this phone yet. ';
   if(r.last)t+=`Last alert sent ${hm(r.last.at)}: ${r.last.status>=200&&r.last.status<300?'delivered to Google':'failed, code '+r.last.status+' '+(r.last.info||'')}.`;pstat(t)}catch(e){pstat('Closed-app alerts: on, but the alert service could not be reached ('+(e&&e.message||e)+').')}}
-pushSub().then(async s=>{if(s){await pushCheck();beacon('/cancel',{})}});
+pushSub().then(async s=>{if(s){await pushCheck();beacon('/cancel',{});if(testAt>Date.now())pushPlan()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(pushCheck,1500)});
-$('testBtn').onclick=()=>{if(!subEp)return;testAt=Date.now()+60000;pushPlan();note('Test alert coming in about 1 minute. You can close the app to check it arrives.')};
-const WORDS={hungry:'is hungry',bored:'is bored',sick:'is sick',messy:'made a mess',calling:'is calling for you'};
+$('testBtn').onclick=()=>{if(!subEp)return;testAt=Date.now()+60000;try{localStorage.setItem('blobbit-test',testAt)}catch(e){}pushPlan();note('Test alert coming in about 1 minute. You can close the app to check it arrives.')};
+const WORDS={hungry:'is hungry',bored:'is bored',sick:'is sick',messy:'needs cleaning',calling:'is calling for you'};
 window.blobbitAlert=(name,list)=>{if(perm()!=='granted'||!list.length||pushOn)return;const body=name+' '+list.map(x=>WORDS[x]||x).join(' and ')+'.';
   const opt={body,icon:'icon-192.png',badge:'icon-192.png',tag:'blobbit',renotify:true,vibrate:[80,60,80]};
   (reg?reg.showNotification('Blobbit needs you',opt):Promise.reject()).catch(()=>{try{new Notification('Blobbit needs you',opt)}catch(e){}})};
@@ -139,7 +139,7 @@ open(os.path.join(out,'manifest.webmanifest'),'w').write('''{
   ]
 }
 ''')
-open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v29';
+open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v30';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
