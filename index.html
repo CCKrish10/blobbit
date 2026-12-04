@@ -98,6 +98,14 @@ body{margin:0;font-synthesis-weight:none;background:var(--bg);color:var(--ink);f
 .field input{font:16px "Blob Digits","Pixelify Sans",sans-serif;padding:8px 10px;border:3px solid var(--k);border-radius:8px;background:color-mix(in srgb,var(--ink) 4%,var(--bg));color:var(--ink);min-height:44px;width:100%}
 .card>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;min-height:44px;font:inherit}
 .card>summary::-webkit-details-marker{display:none}
+.fold>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;min-height:44px;font:inherit}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2{margin:0!important;font:700 20px/1.1 Silkscreen,monospace}
+.fold>summary .tog i{transform:rotate(45deg) translateY(-2px)}
+.fold[open]>summary .tog i{transform:rotate(-135deg) translateY(-2px)}
+.fold>summary .tog-o{display:inline}.fold>summary .tog-c{display:none}.fold[open]>summary .tog-o{display:none}.fold[open]>summary .tog-c{display:inline}
+.fold[open]>summary{margin-bottom:10px}
+.fold{text-align:left}
 .card>summary h2{margin:0}
 .tog{display:inline-flex;align-items:center;gap:8px;font:13px Silkscreen,monospace;padding:8px 12px;border:3px solid var(--k);border-radius:8px;background:#ffd84a;color:#1f2a1c;box-shadow:0 3px 0 var(--k)}
 .tog i{width:9px;height:9px;border:solid #1f2a1c;border-width:0 3px 3px 0;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
@@ -235,7 +243,7 @@ details li{margin-bottom:4px}
     <div class="note" id="appNote" aria-live="polite"></div>
     <p class="note" id="pushStat"></p>
     <div class="ctrl"><button class="pill" id="testBtn" hidden>Send test alert</button></div>
-    <p class="note" id="appVer">App version: 31</p>
+    <p class="note" id="appVer">App version: 32</p>
   </section>
 
   <section class="panel" aria-labelledby="frH"><h2 id="frH">Friends</h2>
@@ -817,6 +825,17 @@ document.querySelectorAll('[data-ts]').forEach(b=>b.onclick=()=>{look.big=+b.dat
 $('stickSave').onclick=()=>{look.stick=$('stickIn').value.trim().slice(0,10);saveLook();$('cuNote').textContent='Sticker updated.'};
 $('nameIn').addEventListener('input',()=>{nameDirty=true});
 $('nameSave').onclick=()=>{nameDirty=false;const n=$('nameIn').value.trim().slice(0,14);if(!S||!n)return;S.name=n;save();ui();$('cuNote').textContent='Your pet is now called '+n+'.'};
+(function(){let st={};try{st=JSON.parse(localStorage.getItem('blobbit-folds')||'{}')}catch(e){}
+  const tog='<span class="tog"><span class="tog-o">Show</span><span class="tog-c">Hide</span><i></i></span>';
+  const fold=(el,key,title,h2,shut)=>{if(!el||!el.parentNode)return;const d=document.createElement('details');d.className=(el.tagName==='SECTION'?el.className+' ':'')+'fold';
+    const sm=document.createElement('summary');if(h2){sm.appendChild(h2)}else{const h=document.createElement('h2');h.textContent=title;sm.appendChild(h)}sm.insertAdjacentHTML('beforeend',tog);d.appendChild(sm);
+    el.parentNode.insertBefore(d,el);if(el.tagName==='SECTION'){while(el.firstChild)d.appendChild(el.firstChild);el.remove()}else d.appendChild(el);
+    d.open=key in st?st[key]:!shut;d.addEventListener('toggle',()=>{st[key]=d.open;try{localStorage.setItem('blobbit-folds',JSON.stringify(st))}catch(e){}})};
+  fold(document.querySelector('.info'),'info','Pet details');
+  document.querySelectorAll('section[aria-labelledby]').forEach(sec=>{const h=document.getElementById(sec.getAttribute('aria-labelledby'));if(h&&h.parentNode===sec){sec.removeChild(h);fold(sec,h.id,'',h)}});
+  const how=[...document.querySelectorAll('details:not(.card)')].find(d=>{const s=d.querySelector('summary');return s&&/look after/i.test(s.textContent)});
+  if(how){const s=how.querySelector('summary'),h=document.createElement('h2');h.textContent=s.textContent.trim();s.textContent='';s.appendChild(h);s.insertAdjacentHTML('beforeend',tog);how.classList.add('panel','fold');
+    if('how' in st)how.open=st.how;how.addEventListener('toggle',()=>{st.how=how.open;try{localStorage.setItem('blobbit-folds',JSON.stringify(st))}catch(e){}})}})();
 try{if(localStorage.getItem('blobbit-cu')==='1')$('cuBox').open=true}catch(e){}
 $('cuBox').addEventListener('toggle',()=>{try{localStorage.setItem('blobbit-cu',$('cuBox').open?'1':'0')}catch(e){}});
 $('lookReset').onclick=()=>{look={...LOOK0};saveLook();$('cuNote').textContent='Appearance reset.'};
