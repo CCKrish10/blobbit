@@ -89,7 +89,7 @@ function showAlertState(){const p=perm(),w=wantGet(),b=$('alertBtn');
   if(p==='unsupported')note(ios&&!standalone?'Add Blobbit to your home screen first to use alerts.':'This browser cannot show alerts.');
   else if(p==='denied')note(w?'Your phone or browser has blocked alerts for Blobbit. Allow notifications for this site in your browser settings to get them back.':'Alerts are blocked. Allow notifications for this site in your browser settings.');
   else if(w&&p!=='granted')note('Your phone or browser switched alerts off. Tap Turn alerts back on.')}
-async function alertsOff(){wantSet(false);beacon('/cancel',{});try{const r=reg||await navigator.serviceWorker.ready;const sub=await r.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
+async function alertsOff(){wantSet(false);beacon('/schedule',{times:[]});try{const r=reg||await navigator.serviceWorker.ready;const sub=await r.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
   pushOn=false;subEp=null;testAt=0;$('testBtn').hidden=true;pstat('Closed-app alerts: off.');showAlertState();note('Alerts off. Tap Turn on alerts to get them again.')}
 let offArm=0;
 $('alertBtn').onclick=async()=>{if(perm()==='granted'&&wantGet()){if(Date.now()<offArm){offArm=0;return alertsOff()}offArm=Date.now()+4000;$('alertBtn').textContent='Tap again to turn off';note('Alerts stay on unless you tap again.');setTimeout(()=>{if(offArm&&Date.now()>=offArm){offArm=0;showAlertState();note('')}},4100);return}if(!('Notification' in window))return showAlertState();
@@ -109,17 +109,18 @@ function beacon(path,body){if(!PUSH||!subEp)return;const data=JSON.stringify({su
   try{if(navigator.sendBeacon&&navigator.sendBeacon(PUSH+path,new Blob([data],{type:'text/plain'})))return}catch(e){}
   fetch(PUSH+path,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:data}).catch(()=>{})}
 function planList(){const list=((window.blobbitPredict&&window.blobbitPredict())||[]).slice();if(testAt>Date.now())list.push({at:testAt,msg:'Test alert: Blobbit alerts are working!',p:9});return list.sort((a,b)=>a.at-b.at)}
-function pushPlan(){if(!subEp)return;const list=planList();
+function pushPlan(open){if(!subEp)return;const list=planList();
   try{caches.open('blobbit-push').then(c=>c.put('./push-msgs',new Response(JSON.stringify(list))).then(()=>c.delete('./push-shown')))}catch(e){}
-  beacon('/schedule',{times:list.map(x=>x.at)})}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pushPlan();else{beacon('/cancel',{});if(testAt>Date.now())pushPlan()}});
-addEventListener('pagehide',pushPlan);
+  beacon('/schedule',{times:list.map(x=>x.at),...(open?{open:1}:{})})}
+setInterval(()=>{if(document.visibilityState==='visible'&&subEp)pushPlan(true)},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')pushPlan();else pushPlan(true)});
+addEventListener('pagehide',()=>pushPlan());
 const svc=()=>{const h=subEp?new URL(subEp).hostname:'';return /apple/.test(h)?'Apple':/google/.test(h)?'Google':/mozilla/.test(h)?'Mozilla':/windows/.test(h)?'Microsoft':'the push service'};
 const hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 async function pushCheck(){if(!subEp)return;try{const r=await (await fetch(PUSH+'/status',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({sub:{endpoint:subEp}})})).json();
   let t='Closed-app alerts: on. ';t+=r.got?`Last plan reached the service at ${hm(r.got.at)} (${r.got.n} alert${r.got.n===1?'':'s'}). `:'The service has not had a plan from this phone yet. ';
-  if(r.last)t+=`Last alert sent ${hm(r.last.at)}: ${r.last.status>=200&&r.last.status<300?'delivered to '+svc():'failed, code '+r.last.status+' '+(r.last.info||'')}.`;pstat(t)}catch(e){pstat('Closed-app alerts: on, but the alert service could not be reached ('+(e&&e.message||e)+').')}}
-pushSub().then(async s=>{if(s){await pushCheck();beacon('/cancel',{});if(testAt>Date.now())pushPlan()}});
+  if(r.alarm&&r.times&&r.times.length)t+=`Next alert planned for ${hm(r.times[0])}. `;if(r.last)t+=`Last alert sent ${hm(r.last.at)}: ${r.last.status>=200&&r.last.status<300?'delivered to '+svc():'failed, code '+r.last.status+' '+(r.last.info||'')}.`;pstat(t)}catch(e){pstat('Closed-app alerts: on, but the alert service could not be reached ('+(e&&e.message||e)+').')}}
+pushSub().then(async s=>{if(s){await pushCheck();pushPlan(true)}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(pushCheck,1500)});
 $('testBtn').onclick=()=>{if(!subEp)return;testAt=Date.now()+60000;try{localStorage.setItem('blobbit-test',testAt)}catch(e){}pushPlan();note('Test alert coming in about 1 minute. You can close the app to check it arrives.')};
 const WORDS={hungry:'is hungry',bored:'is bored',sick:'is sick',messy:'needs cleaning',calling:'is calling for you'};
@@ -149,7 +150,7 @@ open(os.path.join(out,'manifest.webmanifest'),'w').write('''{
   ]
 }
 ''')
-open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v38';
+open(os.path.join(out,'sw.js'),'w').write('''const CACHE='blobbit-v39';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

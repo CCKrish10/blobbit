@@ -87,11 +87,12 @@ export class Pet {
   async fetch(req) {
     const url = new URL(req.url), body = await req.json();
     if (url.pathname === '/status') {
-      return Response.json({ times: (await this.state.storage.get('times')) || [], last: (await this.state.storage.get('last')) || null, got: (await this.state.storage.get('got')) || null, alarm: await this.state.storage.getAlarm() });
+      return Response.json({ times: (await this.state.storage.get('times')) || [], last: (await this.state.storage.get('last')) || null, got: (await this.state.storage.get('got')) || null, seen: (await this.state.storage.get('seen')) || null, alarm: await this.state.storage.getAlarm() });
     }
+    // The app is open: hold alerts for a couple of minutes but keep the plan,
+    // so a stray "app opened" signal can never wipe it.
     if (url.pathname === '/cancel') {
-      await this.state.storage.delete('times');
-      await this.state.storage.deleteAlarm();
+      await this.state.storage.put('seen', Date.now());
       return Response.json({ ok: true });
     }
     const now = Date.now();
@@ -100,7 +101,7 @@ export class Pet {
       .sort((a, b) => a - b).slice(0, MAX_TIMES);
     await this.state.storage.put('sub', { endpoint: body.sub.endpoint });
     await this.state.storage.put('times', times);
-    await this.state.storage.put('got', { at: now, n: times.length });
+    if (body.open) await this.state.storage.put('seen', now); else { await this.state.storage.delete('seen'); await this.state.storage.put('got', { at: now, n: times.length }); }
     if (times.length) await this.state.storage.setAlarm(times[0]); else await this.state.storage.deleteAlarm();
     return Response.json({ ok: true, scheduled: times.length });
   }
@@ -108,7 +109,8 @@ export class Pet {
     const sub = await this.state.storage.get('sub');
     let times = (await this.state.storage.get('times')) || [];
     const now = Date.now();
-    if (sub && times.some(t => t <= now + 5000)) {
+    const seen = (await this.state.storage.get('seen')) || 0;
+    if (sub && now - seen > 150000 && times.some(t => t <= now + 5000)) {
       let res;
       try { res = await this.push(sub.endpoint) } catch (e) { res = { status: 0, text: async () => String(e && e.message || e) } }
       await this.state.storage.put('last', { at: now, status: res.status, info: (await res.text()).slice(0, 200) });
