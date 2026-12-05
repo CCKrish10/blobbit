@@ -64,6 +64,7 @@ body{margin:0;font-synthesis-weight:none;background:var(--bg);color:var(--ink);f
 @keyframes rise{from{transform:translateY(8px);opacity:0}15%{opacity:1;transform:translateY(0)}to{transform:translateY(-34px);opacity:0}}
 .lcd canvas{cursor:pointer}
 .btns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px;margin:14px auto 0;max-width:276px}
+.btns button,#cv{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .btns button{text-align:center;line-height:1.25;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;color:var(--lab);font:700 13px Silkscreen,monospace;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .btns .cap{width:min(58px,100%);aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(circle at 34% 28%,#fff 0 16%,var(--btn) 46%,var(--btn2));border:3px solid var(--k);border-radius:50%;box-shadow:0 6px 0 var(--k),0 0 0 6px rgba(0,0,0,.12);transition:transform .06s,box-shadow .06s}
 .btns .cap svg{width:58%;height:58%}
@@ -495,7 +496,10 @@ function startGame(t){gameMenu=false;act=null;
   if(t==='catch'){game={type:'catch',f:0,dur:200,score:0,items:[]};px=18;say('Catch the apples, dodge the rocks!')}
   if(t==='memory'){game={type:'memory',seq:[0,1,2].sort(()=>Math.random()-.5).slice(0,2),phase:'show',i:0,f:0,score:0,lit:-1};say('Watch closely...')}
   renderBtns()}
-function catchMove(d){if(game&&game.type==='catch'){pdir=d;px=Math.max(1,Math.min(46-petW(),px+d*4))}}
+function catchMove(d,st){if(game&&game.type==='catch'){pdir=d;px=Math.max(0,Math.min(48-petW(),px+d*(st||4)))}}
+let holdT=null,holdAt=0;function holdStop(){clearInterval(holdT);holdT=null}
+function holdStart(d){holdStop();if(!game||game.type!=='catch')return;holdAt=Date.now();catchMove(d,3);holdT=setInterval(()=>{if(!game||game.type!=='catch')return holdStop();catchMove(d,1)},45)}
+addEventListener('pointerup',holdStop);addEventListener('pointercancel',holdStop);addEventListener('blur',holdStop);
 function memPress(n){const g=game;if(!g||g.type!=='memory'||g.phase!=='input')return;g.lit=n;g.litT=4;
   if(g.seq[g.i]!==n){sfx('sad');play('lose');return endMemory()}
   g.i++;sfx('blip');if(g.i>=g.seq.length){g.score=g.seq.length;sfx('happy');play('win');say('Correct! '+g.score+' in a row');
@@ -517,7 +521,7 @@ function guess(dir){if(!game||game.type!=='guess'||game.res)return;
 function funX(){return famOf(S)==='ember'?1.25:1}
 function endGame(){const w=game.wins;game=null;S.happy=clamp(S.happy+Math.round((6+w*8)*funX()));if(w>=3)addWin();S.energy=clamp(S.energy-8);S.weight=Math.max(3,S.weight-1);bump('happy');bump('energy');pop('+Fun','#a07800');
   say(w>=3?'Great game! '+w+'/5':'Fun! '+w+'/5');play(w>=3?'party':'hop');renderBtns();save();ui()}
-function tapPet(e){if(game&&game.type==='catch'&&e){const rc=$('cv').getBoundingClientRect();return catchMove(e.clientX<rc.left+rc.width/2?-1:1)}if(!S||game)return;buzz();
+function tapPet(e){if(game&&game.type==='catch')return;if(!S||game)return;buzz();
   if(S.stage==='egg'){play('poke');return say('Wobble wobble')}
   if(S.stage==='dead')return;
   if(S.asleep){play('stir');return say('Shh... sleeping')}
@@ -697,10 +701,12 @@ function renderBtns(){let b;
   $('btns').style.gridTemplateColumns=`repeat(${b.length>4?3:b.length},minmax(0,1fr))`;
   $('btns').innerHTML=b.map(([id,l,ic])=>`<button data-a="${id}"><span class="cap">${svgIcon(ic)}</span>${l}</button>`).join('');
   ui()}
+$('btns').addEventListener('pointerdown',e=>{const t=e.target.closest('button');if(!t||!S||!game||game.type!=='catch')return;const a=t.dataset.a;if(a!=='cl'&&a!=='cr')return;e.preventDefault();unlock();buzz();holdStart(a==='cl'?-1:1)});
+$('cv').addEventListener('pointerdown',e=>{if(!game||game.type!=='catch')return;e.preventDefault();const rc=$('cv').getBoundingClientRect();holdStart(e.clientX<rc.left+rc.width/2?-1:1)});
 $('btns').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled||!S)return;const a=t.dataset.a;unlock();sfx('blip');buzz();
   if(a.startsWith('f_'))return doFeed(a.slice(2));
   if(a.startsWith('g_'))return startGame(a.slice(2));
-  if(a==='cl'||a==='cr')return catchMove(a==='cl'?-1:1);
+  if(a==='cl'||a==='cr'){if(e.detail===0)catchMove(a==='cl'?-1:1);return}
   if(/^m\d$/.test(a))return memPress(+a[1]);
   if(a==='pass')return passOn();
   if(a==='egg'){openOv('new','Mochi',famOf(S));return}
