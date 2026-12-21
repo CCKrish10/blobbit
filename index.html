@@ -128,9 +128,9 @@ details li{margin-bottom:4px}
 .skins button[aria-pressed=true]{opacity:1;width:44px;height:44px;outline:3px solid var(--ink);outline-offset:3px}
 .skins button[data-dark]::after{border-color:#fff!important}
 .skins button[aria-pressed=true]::after{content:"";position:absolute;left:50%;top:45%;width:8px;height:15px;border:solid var(--k);border-width:0 4px 4px 0;transform:translate(-50%,-50%) rotate(45deg)}
-.ov .eggpick{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
-.ov .eggpick button{width:32px;height:36px;padding:2px;border:2px solid transparent;border-radius:6px;background:none;box-shadow:none;display:grid;place-items:center}
-.ov .eggpick button svg{width:24px;height:26px}
+.ov .eggpick{display:flex;gap:2px;justify-content:center;flex-wrap:nowrap}
+.ov .eggpick button{width:28px;height:34px;padding:1px;border:2px solid transparent;border-radius:6px;background:none;box-shadow:none;display:grid;place-items:center}
+.ov .eggpick button svg{width:22px;height:24px}
 .ov .eggpick button[aria-pressed=true]{border-color:var(--k);background:rgba(255,255,255,.45)}
 .ov .eggpick button[aria-disabled=true]{opacity:.45}
 .ov .einfo{font-size:12px;line-height:1.15;max-width:250px;min-height:14px}
@@ -151,6 +151,10 @@ details li{margin-bottom:4px}
 .device[data-skin=ember]{--sh1:#ffc08a;--sh2:#ff8a4a;--sh3:#e8562a;--rim:#a83a18;--lab:#fff;--dots:rgba(255,236,160,.35)}
 .device[data-skin=tide]{--sh1:#c4eaff;--sh2:#6fb8ff;--sh3:#3f8fd1;--rim:#24609e;--lab:#0f2740;--dots:rgba(255,255,255,.4)}
 .device[data-skin=star]{--sh1:#4a3a86;--sh2:#2d2160;--sh3:#1b1340;--rim:#0c0820;--lab:#ffd84a;--dots:rgba(255,216,74,.4)}
+.device[data-skin=spore]{--sh1:#ff9a8a;--sh2:#e8564a;--sh3:#b23a32;--rim:#7a2420;--lab:#fff6e6;--dots:rgba(255,246,230,.55)}
+.device[data-skin=pebble]{--sh1:#cfdbe6;--sh2:#8fa3b5;--sh3:#5c6f82;--rim:#34414e;--lab:#14202b;--dots:rgba(255,255,255,.3)}
+.device[data-skin=puff]{--sh1:#ffe3f1;--sh2:#ffa6d2;--sh3:#d86aa5;--rim:#9c3f72;--lab:#4a1636;--dots:rgba(255,255,255,.5)}
+.device[data-skin=pond]{--sh1:#fff3b0;--sh2:#ffdd55;--sh3:#d9a521;--rim:#8f6a10;--lab:#2a3a1a;--dots:rgba(143,220,156,.45)}
 .device[data-skin=prism]{--sh1:#ffd6ec;--sh2:#d6f0ff;--sh3:#e3d6ff;--rim:#9a86d6;--lab:#3a2d68;--dots:rgba(255,255,255,.5)}
 .panel{width:100%;max-width:420px}
 .panel h2{font:700 20px/1.1 Silkscreen,monospace;margin:6px 0 10px}
@@ -244,7 +248,7 @@ details li{margin-bottom:4px}
     <div class="note" id="appNote" aria-live="polite"></div>
     <p class="note" id="pushStat"></p>
     <div class="ctrl"><button class="pill" id="testBtn" hidden>Send test alert</button></div>
-    <p class="note" id="appVer">App version: 39</p>
+    <p class="note" id="appVer">App version: 40</p>
   </section>
 
   <section class="panel" aria-labelledby="frH"><h2 id="frH">Friends</h2>
@@ -282,8 +286,8 @@ details li{margin-bottom:4px}
       <li>Once grown for 2 days and healthy, it can pass on through Talk. It leaves an egg of the same family, which you can swap for any egg you have unlocked, and it gets a trait from its parent.</li>
       <li>Sometimes it calls for you when nothing is wrong. Use Talk: Scold it to teach manners, or Give in to spoil it. Scolding it for nothing upsets it, and ignoring a call makes it sulk.</li>
       <li>With bad manners it may refuse meals and games.</li>
-      <li>There are five eggs. Meadow is the classic pet. Ember gets hungry faster but games give more fun. Tide makes more mess but gets sick less. Star stays up late. Prism grows slower and wants every bar above half.</li>
-      <li>New eggs unlock as you play: Ember when any pet grows up, Tide after 15 mini-game wins, Star when a pet gets the great-care form, and Prism once you have found all 12 other grown forms.</li>
+      <li>There are nine eggs. Meadow is the classic pet. Ember gets hungry faster but games give more fun. Tide makes more mess but gets sick less. Star stays up late. Spore loves the dark but hates mess. Pebble is tough but meals fill it less. Puff never gets chubby but gets hungry sooner. Pond loves baths and wakes at 6 am. Prism grows slower and wants every bar above half.</li>
+      <li>New eggs unlock as you play: Ember when any pet grows up, Tide after 15 mini-game wins, Star when a pet gets the great-care form, Spore after cleaning up 50 messes, Pebble when a pet lives 10 days, Puff when you reach generation 3, Pond when a Tide pet grows up, and Prism once you have found all 24 other grown forms.</li>
       <li>Each family has three grown forms: one for great care and good manners, one for decent care, and one after many care slips. Find all three to unlock that family's casing.</li>
       <li>It beeps when it needs you while this page is open. A web page can't send phone alerts once it's closed, so check in.</li>
       <li>Progress saves on this device. Fast x60 turns one real minute into one game hour, also while the page is closed. On Fast x60 the pet follows its own game clock, shown on the screen, so it may be night in the game during your day. Switching back to Real time puts the game clock back in step with yours.</li>
@@ -347,7 +351,7 @@ const ICON={
  givein:[".rr.rr.","rrrrrrr","rrrrrrr",".rrrrr.","..rrr..","...r..."],
 };
 const STAGES={egg:'Egg',baby:'Blob',child:'Sprout',teen:'Teen',adult:'Grown',dead:'Gone'};
-const EGGN=['meadow','ember','tide','star','prism'],YOUNGK=['baby','child','teen'],GROWNK=['wing','adult','grump'];
+const EGGN=['meadow','ember','tide','star','spore','pebble','puff','pond','prism'],YOUNGK=['baby','child','teen'],GROWNK=['wing','adult','grump'];
 const TOPC={V:'#2fbf6a',O:'#ff9e3a',R:'#ff6b8a',Y:'#ffd84a',U:'#7cc4ff',P:'#b39cff',G:'#6cd4a4'};
 const FAM={
  meadow:{n:'Meadow',pal:{b:'#6cd4a4',l:'#b8f0d4',d:'#3a9c76'},shell:{w:'#fffbe8',b:'#6cd4a4',d:'#e0cfa8'},young:['Blob','Sprout','Teen'],grown:{wing:'Sparkwing',adult:'Blobbit',grump:'Grumblob'},
@@ -362,15 +366,31 @@ const FAM={
  star:{n:'Star',pal:{b:'#9a7cf2',l:'#d8ccff',d:'#6a4fc9',c:'#e9e2ff'},shell:{w:'#3a2d68',b:'#ffd84a',d:'#241b45'},young:['Twinkle','Glim','Nova'],grown:{wing:'Cometwing',adult:'Moonbit',grump:'Eclipsoid'},
   tw:'Night owl: bedtime is 1 am to 10 am.',sh:'Night owl, sleeps 1 am to 10 am',un:'Raise a great-care form',top:["..Y..","YYYYY",".YYY.","Y...Y"],
   egg:["....kkkk....","...kwwwwk...","..kwwwbwwk..",".kwwwbbbwwk.",".kwwwwbwwwk.","kwbwwwwwwwwk","kbbbwwwwwwwk","kwbwwwwbwwwk","kwwwwwbbbwwk","kwwwwwwbwwdk","kwwbwwwwwwdk",".kbbbwwwwdk.","..kbwwwddk..","...kkkkkk..."]},
+ spore:{n:'Spore',pal:{b:'#e8564a',l:'#ff9a8a',d:'#b23a32',w:'#fff6e6',c:'#fff0d2',m:'#e0c48f',y:'#fff27a',g:'#8fae5a'},shell:{b:'#e8564a',l:'#ff9a8a',d:'#b23a32',w:'#fff6e6',c:'#fff0d2',m:'#e0c48f'},young:['Spot','Sporeling','Toadlet'],grown:{wing:'Glowcap',adult:'Shroomble',grump:'Mouldy'},
+  tw:'Shade lover: happier asleep in the dark and naps restore more energy, but a messy floor makes it sick faster.',sh:'Loves the dark, hates mess',un:'Clean up 50 messes',
+  egg:["....kkkkkk....","..kkbbwwbbkk..",".kbbwwbbbbbbk.",".kbbbbbbbwwbk.","kbwwbbbbbwwbbk","kdbbbbbbbbbbdk","kkddkkkkkkddkk","kccccccccccmmk","kcccccccccccmk","kcccmcccccccmk",".kcccccccccmk.",".kccccccccmmk.","..kcccccccmk..","...kkkkkkkk..."],sp:{"baby":["....kkkk....","..kkbwbbkk..",".kbbbbbwbbk.","kbwbbbbbbbbk","kkkkkkkkkkkk",".kcecccceck.",".kcpckkcpck.",".kcccccccmk.","..kkkkkkkk.."],"child":[".....kkkkkk.....","...kkbbwwbbkk...","..kbbbbwwbbbbk..",".kbwwbbbbbbwwbk.",".kddbbbbbbbbddk.","kkkkkkkkkkkkkkkk","..kcccccccccck..","..kcfeccccfeck..","..kcpcckkccpck..",".kkcccccccccckk.","..kcccccccccmk..","...kkk....kkk..."],"teen":["....kkkkkkkk....","..kkbbbwwbbbkk..",".kbbwwbbbbbbbbk.","kbbbwwbbbbwwbbbk","kbbbbbbbbbwwbbbk","kddbbbbbbbbbbddk",".kkkkkkkkkkkkkk.","...kcccccccck...","...kfeccccfek...","...keecccceek...","..kkpcckkccpkk..",".kckcccccccckck.","..kkcccccccmkk..","...kmmk..kmmk...","...kkkk..kkkk..."],"wing":[".y.....y.....y..","....kkkkkkkk....","..kkbbyybbbbkk..",".kbbyyyybbyybbk.","kbbbbyybbyyyybbk","kbybbbbbbbyybbbk","kddbbbbbbbbbbddk",".kkkkkkkkkkkkkk.","....kcccccck....","....kfeccfek....","....keecceek....","...kkpckkcpkk...","..kckcccccckck..","...kkcccccmkk...","....kmk..kmk....","....kkk..kkk...."],"adult":["......kkkk......","...kkkbwwbkkk...",".kkbbbbwwbbbbkk.","kbwwbbbbbbbbwwbk","kbwwbbbbbbbbbbbk","kkkkkkkkkkkkkkkk","..kcccccccccck..",".kccfeccccfecck.",".kcceecccceecck.",".kcpccckkcccpck.","kkcccccccccccckk",".kcccccccccccmk.","..kmccccccccmk..","...kmmk..kmmk...","...kkkk..kkkk..."],"grump":[".....kkkkkk.....","...kkbgbbbbkk...","..kbbgggbbbbbk..",".kbbbbgbbbggbbk.",".kbbbbbbbbgbbbk.","kbddbbbbbbbbddbk","kdkkkkkkkkkkkkdk","k...kcccccck...k","....kkkcckkk....","....kcecceck....","....kcckkcck....","...kkcgcccckk...","...kmcccccgmk...","....kmk..kmk....","....kkk..kkk...."]}},
+ pebble:{n:'Pebble',pal:{b:'#8fa3b5',l:'#cfdbe6',d:'#5c6f82',c:'#a6d66b',m:'#6fa043'},shell:{b:'#8fa3b5',l:'#cfdbe6',d:'#5c6f82'},young:['Pip','Cobble','Craggle'],grown:{wing:'Geodon',adult:'Pebblebit',grump:'Rubble'},
+  tw:'Tough shell: loses health slowly and rarely gets sick, but meals fill it less.',sh:'Tough, but meals fill less',un:'Keep one pet alive 10 days',side:1,
+  egg:["..............","..............","..............","..............","....kkkkkk....","..kkbbblbbkk..",".kbllbbbbbdbk.","kbllbbkbbbbbdk","kbbbbbbkbbbbdk","kbbbbbkkbbdbbk","kdbbbbbbbbbbdk",".kddbbbbbbddk.","..kkddddddkk..","....kkkkkk...."],sp:{"baby":["....kkkk....","..kkbllbkk..",".kbllbbbbbk.","kbbbbbbbbbdk","kbfebbbbfedk","kbeebbbbeedk","kdbpbkkbpbdk",".kkddddddkk.","..kmk..kmk..","..kk....kk.."],"child":["............kkk.","...........kccck","....kkkkkk.kcfek","..kkbblbbbkkceek",".kbblllbbbbkcpck","kbllbbbdbbbbkkk.","kbbbbdbbbdbbbk..","kddddddddddddk..",".kkkkkkkkkkkk...","..kmmk...kmmk...","..kkkk...kkkk..."],"teen":["...........kkkk.","..........kcccck","..........kcfeck","..........kceepk","...kkkkkk..kcck.",".kkbblbbbkkkcck.","kbblllbbbbbkcck.","kbllbbdbbbdbbkk.","kbbbbdbbbdbbbbk.","kddddddddddddddk",".kkkkkkkkkkkkkk.",".kmmk.....kmmk..",".kmmk.....kmmk..",".kkkk.....kkkk.."],"wing":["...U..P...y.....","..kUk.kPk.kyk...","..kUkkkPkkkyk...","..kkbbbbbbbkk...",".kbblllbbbbbk.kk","kbblbbbdbbbbkkcc","kbbbbdbbbdbbkcfk","kbbdbbbdbbbbkcek","kbbbbbbbbbbbbkck","kddddddddddddddk",".kkkkkkkkkkkkkk.",".kmmk.....kmmk..",".kmmk.....kmmk..",".kkkk.....kkkk.."],"adult":["................","....kkkkkkk.....","..kkbbblbbbkk...",".kbblllbbbbbbk..",".kbllbbbdbbbbkkk","kbbbbdbbbbdbkcck","kbbbbbbdbbbbkfek","kbbdbbbbbdbbkeek","kbbbbbbbbbbbkcpk","kddddddddddddddk",".kccccccccccccck",".kmmk......kmmk.",".kmmk......kmmk.",".kkkk......kkkk."],"grump":["................","....kkk.kkk.....","..kkbbbkbbbkk...",".kbblbbkbbbbbk..",".kbbbbkbbdbbbkkk","kbbbbbkkbbbbkkck","kbdbbbbkbbbbkeek","kbbbbbbbkbdbkcck","kbbbbbbbbkbbkkkk","kddddddddddddddk",".kkkkkkkkkkkkkk.","..kmk......kmk..","..kkk......kkk.."]}},
+ puff:{n:'Puff',pal:{b:'#ffa6d2',l:'#ffd9ee',d:'#d86aa5',y:'#ffb43a',o:'#ff9e3a'},shell:{w:'#ffffff',b:'#ffa6d2',l:'#d7ecff',d:'#e3c8da'},young:['Fluff','Puffling','Flutter'],grown:{wing:'Cloudwing',adult:'Puffbit',grump:'Frazzle'},
+  tw:'Light as air: never gets chubby and naps restore more energy, but it gets hungry sooner.',sh:'Never chubby, hungry sooner',un:'Pass on a pet to generation 3',nomouth:1,
+  egg:["..............","....kkkkkk....","...kwwwwwwk...","..kwwwwwbwwk..",".kwbwwwwwwwwk.",".kwwwwwwwwbwk.","kwwwwbwwwwwwdk","kwbwwwwwwbwwdk","kwwwwwwwwwwwdk","kllkkwwwwkkllk","kllllkkkkllllk","kllllllllllllk",".kllkllllkllk.","..kk.kkkk.kk.."],sp:{"baby":["...k.kk.k...","..kbkbbkbk..",".kbbbbbbbbk.","kblbbbbbbbbk","kbbebbbbebbk","kbbebyybebbk","kbpbbyybbpbk",".kbbkbbkbbk.","..kk.kk.kk.."],"child":[".....k.kk.k.....","....kbkbbkbk....","...kbbbbbbbbk...","..kblbbbbbbbbk..","kk.kbfebbfebk.kk","kllkbeebbeebkllk",".kllkbbyybbkllk.","..kkbpbyybpbkk..","...kbbbbbbbbk...","....kbkbbkbk....",".....k.kk.k.....","......o..o......"],"teen":["......kk.kk.....","......kykyk.....","....kkkbbbkk....","...kbbbbbbbbk...","..kblbbbbbbbbk..","..kbbfebbfebbk..","k.kbbeebbeebbk.k","kk.kbbbyybbbk.kk","klkkbpbyybpbkklk","kllkbbbbbbbbkllk",".kllkbbbbbbkllk.","..kkkbkbbkbkkk..","....k.k..k.k....","......o..o......"],"wing":[".......kk.......","......kyyk......",".....kkyykk.....","....kbbbbbbk....","...kblbbbbbbk...","kk.kbfebbfebk.kk","klkkbeebbeebkklk","kllkbbbyybbbkllk","kllkbpbyybpbkllk",".kllkbbbbbbkllk.","..kllkbbbbkllk..","...kkkbbbbkkk...",".....kkkkkk.....","......o..o......",".....oo..oo....."],"adult":["......k..k......",".....kbkkbk.....","...kkbbbbbbkk...","..kblbbbbbbbbk..",".kbblbbbbbbbbbk.",".kbbfebbbbfebbk.",".kbbeebbbbeebbk.","kbbbbbbyybbbbbbk","kbpbbbbyybbbbpbk","kblkbbbbbbbbbklk","kbllkbbbbbbkllbk",".kbbbbbbbbbbbbk.","..kbkbbkkbbkbk..","...k.kk..kk.k...","......o..o......","......o..o......"],"grump":["..k...k..k...k..","...k.kbkkbk.k...","...kkbbbbbbkk...","..kbbbbbbbbbbk..",".kbbkkbbbbkkbbk.",".kbbbeebbeebbbk.",".kbbbbbbbbbbbbk.","k.kbbbyybbbbbk.k",".kkbbbyybbbbbkk.","kbkbbbbbbbbbbkbk","..kbbkbbbbkbbk..","...k.k.kk.k.k...","......o..o......"]}},
+ pond:{n:'Pond',pal:{b:'#ffdd55',l:'#fff3b0',d:'#d9a521',c:'#ffffff',w:'#ffffff',o:'#ff9e3a'},shell:{w:'#dff3ea',b:'#8fbfa8',d:'#b7d8c8',l:'#8fdc9c'},young:['Dabble','Duckling','Paddler'],grown:{wing:'Mallard',adult:'Quackbit',grump:'Grumbill'},
+  tw:'Bath lover: cleaning cheers it up too, but it wakes an hour early, at 6 am.',sh:'Loves baths, up at 6 am',un:'Raise a Tide pet to Grown',side:1,
+  egg:["....kkkk....","...kwwwwk...","..kwwbwwwk..",".kwwwwwwbwk.",".kwbwwwwwwk.","kwwwwwbwwwwk","kwwwwwwwwbdk","kwbwwwwwwwdk","kwwwwbwwwwdk",".kwwwwwwwdk.",".kkwwwwwdkk.","kvvkkkkkkvvk","kvvvvlvvvvvk",".kkkkkkkkkk."],sp:{"baby":["......kkkk..",".....kbbbbk.",".....kbbfek.",".....kbpbook",".kk..kbbbkk.","kbbkkbbbbbk.","kblbbbbbbbbk","kbbbbbbbbbdk",".kdbbbbbbdk.","..kkkkkkkk..","...oo..oo..."],"child":["..........kkkk..",".........kbbbbk.",".........kbbfek.",".........kbpbook","..k......kbbbkk.","..kbk...kbbbbk..","..kbbkkkbbbbbbk.",".kbbbbbbbbbbbbk.",".kbblllllbbbbbk.",".kbbbllllbbbbdk.","..kdbbbbbbbbdk..","...kkkkkkkkkk...",".....oo...oo....","....ooo..ooo...."],"teen":["...........kkk..","..........kbbbk.","..........kbfek.","..........kbbook","..........kbpkk.","...........kbk..",".k.........kbk..",".kbk......kbbk..",".kbbkkkkkkbbbbk.","kbbbbbbbbbbbbcck","kbblllllbbbbbcck","kbbbllllbbbbbcck",".kdbbbbbbbbbbdk.","..kkkkkkkkkkkk..","....ook...ook...","...oook..oook..."],"wing":["..........kkkk..",".........kvvvvk.",".........kvvfek.",".........kvveeok",".........kvvvook","..k......kwwwkk.",".klk.....kbbbk..","kllk....kbbbbbk.","kllbkkkkbbbbbbck","kbbbbbbbbbbbbbck","kbblllllllbbbcck","kbbbllllllbbbcck",".kdbbbbbbbbbbdk.","..kkkkkkkkkkkk..","....ook....ook..","...oook...oook.."],"adult":["..........kkkk..",".........kbbbbk.",".........kbbfek.",".........kbbeeok",".........kbpbook","..kk.....kbbbkk.",".kbbk...kbbbbk..",".kbbbkkkbbbbbbk.","kbbbbbbbbbbbbbbk","kbblllllllbbbbck","kbbbllllllbbbcck","kbbbbllllbbbbcck",".kdbbbbbbbbbbdk.","..kkkkkkkkkkkk..","....ook....ook..","...oook...oook.."],"grump":["..........kkkk..",".........kbbbbk.",".........kbkkkk.",".........kbbeek.","........kbbbooo.","..k.k...kbbbkoo.","..kbkk.kbbbbk...",".kbbbbkbbbbbbk..","kbbbbbbbbbbbbbk.","kbkbblllbbbbbbk.","kbbbbllbbkbbbbk.",".kdbbbbbbbbbbk..","..kkkkkkkkkkk...","....ook...ook..."]}},
  prism:{n:'Prism',pal:{b:'#f1ecff',l:'#ffffff',d:'#b3a8d6',c:'#ffd6ec',y:'#7ff0d8'},shell:{d:'#d9d2ea'},young:['Shard','Gleam','Facet'],grown:{wing:'Prismwing',adult:'Crystabit',grump:'Smudgeblob'},
-  tw:'Rare. Grows slower and wants every bar above half.',sh:'Rare, grows slower, fussy',un:'Find 12 grown forms',top:["..w..",".wPw.","wPUYw",".wGw."]}
+  tw:'Rare. Grows slower and wants every bar above half.',sh:'Rare, grows slower, fussy',un:'Find 24 grown forms',top:["..w..",".wPw.","wPUYw",".wGw."]}
 };
 FAM.prism.egg=FAM.meadow.egg.map((r,j)=>[...r].map((c,i)=>c==='k'||c==='.'||c==='d'?c:'RYGUP'[Math.floor((i+j)/2)%5]).join(''));
 const famOf=s=>FAM[s&&s.egg]?s.egg:'meadow';
+const spOf=(key,fam)=>(FAM[fam]&&FAM[fam].sp&&FAM[fam].sp[key])||SP[key];
+function bedAt(fe,h){return fe==='star'?(h>=1&&h<10):fe==='pond'?(h>=22||h<6):(h>=22||h<7)}
+const hungerX=fe=>fe==='ember'?1.25:fe==='puff'?1.2:1,napX=fe=>fe==='spore'||fe==='puff'?1.25:1,darkFunX=(fe,a,lights)=>fe==='spore'&&a&&!lights?.5:1;
+const OLDFAMS=()=>EGGN.filter(f=>f!=='prism');
 const an=w=>(/^[AEIOU]/.test(w)?'an ':'a ')+w;
 function formName(egg,form){return(FAM[egg]||FAM.meadow).grown[form||'adult']}
 function youngName(egg,st){const i=YOUNGK.indexOf(st);return i<0?STAGES[st]:(FAM[egg]||FAM.meadow).young[i]}
-function withTop(rows,top){const w=rows[0].length,mid=Math.floor(w/2);let first=rows.findIndex(r=>r[mid]!=='.'&&r[mid-1]!=='.');if(first<0)first=0;
+function withTop(rows,top){if(!top)return rows;const w=rows[0].length,mid=Math.floor(w/2);let first=rows.findIndex(r=>r[mid]!=='.'&&r[mid-1]!=='.');if(first<0)first=0;
   const x0=mid-Math.floor(top[0].length/2),need=Math.max(0,top.length-first),out=[...Array(need).fill('.'.repeat(w)),...rows].map(r=>r.split(''));
   top.forEach((tr,j)=>[...tr].forEach((c,i)=>{if(c!=='.')out[first+need-top.length+j][x0+i]=c}));return out.map(r=>r.join(''))}
 function famPal(egg,key){const f=FAM[egg]||FAM.meadow;let x={...BASE,...TOPC,...f.pal};if(key==='grump')x={...x,b:mix(f.pal.b,'#8a8a8a'),l:mix(f.pal.l,'#bbbbbb'),d:mix(f.pal.d,'#666666')};return x}
@@ -386,12 +406,12 @@ const EKEY='blobbit-eggs';
 const jget=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}},jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 function cleanDex(d){const o={};if(!d||typeof d!=='object')return o;for(const k in d){const[a,b]=k.includes(':')?k.split(':'):['meadow',k];if(FAM[a]&&(YOUNGK.includes(b)||GROWNK.includes(b))&&d[k]&&(!Array.isArray(d[k])||d[k].length))o[a+':'+b]=1}return o}
 function dexAdd(s){const k=s.stage==='adult'?(s.form||'adult'):s.stage;if(!YOUNGK.includes(k)&&!GROWNK.includes(k))return;const id=famOf(s)+':'+k,d=jget(DKEY,{});if(!d[id]){d[id]=1;jset(DKEY,d);setTimeout(renderBook)}checkUnlocks()}
-function eggs(){const e=jget(EKEY,{});return{u:Array.isArray(e.u)?e.u.filter(k=>FAM[k]):['meadow'],wins:+e.wins||0}}
+function eggs(){const e=jget(EKEY,{});return{u:Array.isArray(e.u)?e.u.filter(k=>FAM[k]):['meadow'],wins:+e.wins||0,cleans:+e.cleans||0}}
 function grownCount(d,fams){return(fams||EGGN).reduce((n,f)=>n+GROWNK.filter(g=>d[f+':'+g]).length,0)}
 function famDone(f){const d=jget(DKEY,{});return GROWNK.every(g=>d[f+':'+g])}
 function unlockProgress(k){const d=jget(DKEY,{}),e=eggs();
-  if(k==='ember')return grownCount(d)>0;if(k==='tide')return e.wins>=15;if(k==='star')return EGGN.some(f=>d[f+':wing']);if(k==='prism')return grownCount(d,EGGN.slice(0,4))>=12;return true}
-function unlockHint(k){const d=jget(DKEY,{}),e=eggs();return FAM[k].un+(k==='tide'?` (${Math.min(15,e.wins)}/15)`:k==='prism'?` (${grownCount(d,EGGN.slice(0,4))}/12)`:'')}
+  if(k==='ember')return grownCount(d)>0;if(k==='tide')return e.wins>=15;if(k==='star')return EGGN.some(f=>d[f+':wing']);if(k==='spore')return e.cleans>=50;if(k==='pebble')return !!(S&&S.stage!=='egg'&&S.stage!=='dead'&&S.age-S.hatched>=14400);if(k==='puff')return !!(S&&S.gen>=3);if(k==='pond')return GROWNK.some(g=>d['tide:'+g]);if(k==='prism')return grownCount(d,OLDFAMS())>=24;return true}
+function unlockHint(k){const d=jget(DKEY,{}),e=eggs();return FAM[k].un+(k==='tide'?` (${Math.min(15,e.wins)}/15)`:k==='spore'?` (${Math.min(50,e.cleans)}/50)`:k==='prism'?` (${grownCount(d,OLDFAMS())}/24)`:'')}
 function checkUnlocks(quiet){const e=eggs();if(!e.u.includes('meadow'))e.u.unshift('meadow');let nw=[];for(const k of EGGN)if(!e.u.includes(k)&&unlockProgress(k)){e.u.push(k);nw.push(k)}
   if(nw.length||!jget(EKEY,null)){jset(EKEY,e)}
   if(nw.length&&!quiet&&S){for(const k of nw)logE(S,'unlocked the '+FAM[k].n+' egg');setTimeout(()=>{say('New egg unlocked: '+nw.map(k=>FAM[k].n).join(' and ')+'!');pop('New egg!','#c4502e');sfx('happy')},2800)}
@@ -427,28 +447,28 @@ function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&
 function step(s){
   s.clock+=60000;s.age++;
   if(s.stage==='egg'){if(s.age>=2){s.stage='baby';s.hatched=s.age;say('It hatched!');play('hatch');logE(s,'hatched');dexAdd(s)}return}
-  const fe=famOf(s),h=new Date(s.clock).getHours(),bed=fe==='star'?(h>=1&&h<10):(h>=22||h<7);
+  const fe=famOf(s),h=new Date(s.clock).getHours(),bed=bedAt(fe,h);
   const was=s.asleep;
   if(!s.asleep&&(bed||s.energy<=5||(!s.lights&&s.energy<95)))s.asleep=true;
   else if(s.asleep&&!bed&&(s.energy>=100||(s.lights&&s.energy>=30)))s.asleep=false;
   if(s.asleep!==was)logE(s,s.asleep?'fell asleep':'woke up');
   const a=s.asleep;const h0=s.hunger,f0=s.happy;
-  s.hunger-=(a?3:8)*(fe==='ember'?1.25:1)/60;if(fe==='prism'&&(s.hunger<50||s.energy<50||s.health<50))s.happy-=3/60;s.happy-=(a?2:6)*(s.trait==='Sunny'?.75:1)/60;s.energy+=a?25/60:-(s.weight>=25?10:7)/60;
+  s.hunger-=(a?3:8)*hungerX(fe)/60;if(fe==='prism'&&(s.hunger<50||s.energy<50||s.health<50))s.happy-=3/60;s.happy-=(a?2:6)*(s.trait==='Sunny'?.75:1)*darkFunX(fe,a,s.lights)/60;s.energy+=a?25*napX(fe)/60:-(s.weight>=25?10:7)/60;
   if(s.snacks>0&&++s.snackT>=120){s.snackT=0;s.snacks--}
   if(a&&s.lights)s.happy-=5/60;
   if(!a&&++s.poopT>=(fe==='tide'?120:180)){s.poopT=0;if(s.poop<4){s.poop++;logE(s,'made a mess')}}
   if(h0>=20&&s.hunger<20)logE(s,'got hungry');if(f0>=20&&s.happy<20)logE(s,'got bored');
   if(!a&&!s.call&&!s.sick&&Math.random()<(s.disc>=80?.0015:.004)){s.call=s.age;logE(s,'called for attention')}
   if(s.call&&s.age-s.call>=30){s.call=0;s.disc=clamp(s.disc-10);logE(s,'sulked after its call was ignored')}
-  if(!s.sick){let p=.0002+s.poop*.0006;if(s.hunger<10)p+=.001;if(s.weight>22)p+=.0008;if(s.trait==='Hardy')p/=2;if(fe==='tide')p/=2;if(Math.random()<p){s.sick=true;logE(s,'got sick')}}
+  if(!s.sick){let p=.0002+s.poop*(fe==='spore'?.0012:.0006);if(s.hunger<10)p+=.001;if(s.weight>22)p+=.0008;if(s.trait==='Hardy')p/=2;if(fe==='tide'||fe==='pebble')p/=2;if(Math.random()<p){s.sick=true;logE(s,'got sick')}}
   let d=0;const D=s.dmg;if(s.sick){d-=8;D.sick=(D.sick||0)+8}if(s.hunger<=0){d-=10;D.hunger=(D.hunger||0)+10}if(s.happy<=0){d-=5;D.lonely=(D.lonely||0)+5}if(s.poop>=3){d-=3;D.dirty=(D.dirty||0)+3}
   if(!d&&s.hunger>40&&s.happy>40)d=4;
-  if(d<0&&s.trait==='Tough')d*=.75;
+  if(d<0&&s.trait==='Tough')d*=.75;if(d<0&&fe==='pebble')d*=.75;
   s.health+=d/60;
   const need=s.hunger<=0||s.happy<=0||s.sick||s.poop>=3;
   s.needT=need?s.needT+1:0;if(s.needT===30)s.mistakes++;
   for(const k of['hunger','happy','energy','health'])s[k]=clamp(s[k]);
-  const g=s.age-s.hatched;
+  const g=s.age-s.hatched;if(g===14400)checkUnlocks();
   const gm=fe==='prism'?1.25:1;
   if(s.stage==='baby'&&g>=GROW.baby*gm)grow(s,'child');
   else if(s.stage==='child'&&g>=GROW.child*gm)grow(s,'teen');
@@ -475,13 +495,13 @@ function burst(s,n,x,y,o={}){for(let i=0;i<n;i++)parts.push({x:x+(Math.random()*
 function pop(txt,col){const el=document.createElement('span');el.className='pop';el.textContent=txt;el.style.color=col||K;el.style.left=(20+Math.random()*40)+'%';$('pops').appendChild(el);setTimeout(()=>el.remove(),1300)}
 function bump(k){const b=$('b-'+k);if(!b)return;b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
 function buzz(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
-function petW(){const k=S.stage==='adult'?(S.form||'adult'):S.stage;return SP[k]?SP[k][0].length+bodyDelta():12}
+function petW(){const k=S.stage==='adult'?(S.form||'adult'):S.stage,r=spOf(k,famOf(S));return r?r[0].length+bodyDelta():12}
 
 // ---------- actions
 const ACT={
  feed(){openFeed()},
  play(){if(S.energy<15){play('shake');sfx('sad');return say('Too tired to play')}if(S.disc<30&&Math.random()<.25){play('shake');sfx('sad');return say('It refuses to play. Needs manners')}gameMenu=true;renderBtns()},
- clean(){if(!S.poop){play('shake');return say('Already clean')}play('clean',{old:S.poop});S.poop=0;S.happy=clamp(S.happy+3);bump('happy');say(S.asleep?'Cleaned up quietly. Still asleep':'Scrub scrub... clean!')},
+ clean(){if(!S.poop){play('shake');return say('Already clean')}play('clean',{old:S.poop});{const e=eggs();e.cleans+=S.poop;jset(EKEY,e);setTimeout(checkUnlocks,1500)}S.poop=0;S.happy=clamp(S.happy+(famOf(S)==='pond'?13:3));bump('happy');if(famOf(S)==='pond')pop('+Fun','#a07800');say(S.asleep?'Cleaned up quietly. Still asleep':'Scrub scrub... clean!')},
  heal(){if(!S.sick){play('shake');return say("It isn't sick")}play('heal');S.sick=false;S.health=clamp(S.health+10);S.happy=clamp(S.happy-5);bump('health');setTimeout(()=>pop('+Health','#2e8f5a'),1200);say(S.asleep?'Medicine given. It sleeps on':'Medicine! Yuck, but better')},
  talk(){talkMenu=true;renderBtns()},
  light(){S.lights=!S.lights;if(S.lights)setTimeout(()=>{wakeNow();renderBtns()},1200);if(!S.lights)play('yawn');else if(!S.asleep||S.energy>=30)play('wake');say(S.lights?'Light on':'Light off... yawn')},
@@ -499,7 +519,7 @@ function openFeed(){feedMenu=true;renderBtns()}
 function doFeed(id){feedMenu=false;const F=FOODS[id],kind=F.a,w=petW(),fx=px+w+9<=46?px+w+1:Math.max(0,px-9);
   if(kind==='meal'&&S.hunger>=95){play('full');sfx('sad');say('Too full for a meal!');renderBtns();return}
   if(kind==='meal'&&S.disc<30&&Math.random()<.35){play('full');sfx('sad');say('It refuses the meal! Needs manners');renderBtns();return}
-  S.hunger=clamp(S.hunger+F.food);S.happy=clamp(S.happy+F.fun);S.weight+=F.g;if(F.hp)S.health=clamp(S.health+F.hp);
+  S.hunger=clamp(S.hunger+F.food*(kind==='meal'&&famOf(S)==='pebble'?.75:1));S.happy=clamp(S.happy+F.fun);S.weight+=F.g;if(famOf(S)==='puff')S.weight=Math.min(S.weight,22);if(F.hp)S.health=clamp(S.health+F.hp);
   if(F.food)bump('hunger');if(F.fun)bump('happy');if(F.hp)bump('health');
   if(kind==='meal'){pop(F.hp?'+Health':'+Food',F.hp?'#2e8f5a':'#c4502e');say(F.hp?'Crunchy greens. Healthy!':'Munch munch...')}
   else{S.snacks++;S.snackT=0;pop('+Fun','#a07800');
@@ -526,7 +546,7 @@ function endCatch(){if(!game||game.type!=='catch')return;const sc=game.score;gam
 function passOn(){talkMenu=false;const P=S,base=P.name.replace(/ [IVX]+$/,''),g=P.gen+1;
   const fam=jget(FKEY,[]);fam.unshift({name:P.name,egg:famOf(P),form:P.form||'adult',pal:P.pal,gen:P.gen,trait:P.trait,age:P.age-P.hatched,date:P.clock});jset(FKEY,fam.slice(0,40));
   const n=fresh((base+' '+(ROMAN[g]||g)).slice(0,14),famOf(P));n.pal=P.pal;n.gen=g;n.trait=TRAITS[P.form||'adult'][0];n.speed=P.speed;if(n.trait==='Tough')n.disc=40;
-  S=n;px=18;act=null;sfx('hatch');say(P.name+' waves goodbye. An egg remains!');save();renderBtns();renderBook();openOv('heir',n.name,n.egg)}
+  S=n;px=18;act=null;sfx('hatch');say(P.name+' waves goodbye. An egg remains!');save();renderBtns();renderBook();openOv('heir',n.name,n.egg);checkUnlocks()}
 function canPass(){return S&&S.stage==='adult'&&S.health>=50&&!S.sick&&(S.age-S.hatched-GROW.teen*(famOf(S)==='prism'?1.25:1))>=2880}
 function guess(dir){if(!game||game.type!=='guess'||game.res)return;
   const go=Math.random()<.5?'left':'right';game.pick=dir;game.res=go;game.t=6;
@@ -558,22 +578,22 @@ function svgIcon(rows){const p={...BASE,...FAM.meadow.pal};let r='';rows.forEach
   return`<svg viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
 const FACE={};
 const SHP={};
-function shaped(key,d,fam){fam=FAM[fam]?fam:'meadow';const id=key+':'+d+':'+fam;if(SHP[id])return SHP[id];let rows=SP[key];
+function shaped(key,d,fam){fam=FAM[fam]?fam:'meadow';const id=key+':'+d+':'+fam;if(SHP[id])return SHP[id];let rows=spOf(key,fam);
   if(d<0){const w=rows[0].length,a=Math.floor(w/2)-2,b=Math.floor(w/2)+1;rows=rows.map(r=>r.slice(0,a)+r.slice(a+1,b)+r.slice(b+1))}
   else for(let k=0;k<d/2;k++){const W=rows[0].length,A=Math.floor(W/2)-2,B=Math.floor(W/2)+1;rows=rows.map(r=>r.slice(0,A+1)+r[A]+r.slice(A+1,B)+r[B]+r.slice(B))}
   return SHP[id]=withTop(rows,FAM[fam].top)}
 function bodyDelta(){if(!S||S.stage==='egg'||S.stage==='dead')return 0;let d=S.hunger<30?-2:S.hunger>=80?2:0;if(S.weight>=25)d+=2;return d}
-function faceOf(key,rowsIn){if(FACE[key])return FACE[key];const rows=rowsIn||SP[key],w=rows[0].length,eyes=[0,1].map(()=>({x0:99,x1:-1,y0:99,y1:-1}));
-  rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='e'||c==='f'){const E=eyes[i<w/2?0:1];E.x0=Math.min(E.x0,i);E.x1=Math.max(E.x1,i);E.y0=Math.min(E.y0,j);E.y1=Math.max(E.y1,j)}}));
-  eyes[0].cx=Math.floor((eyes[0].x0+eyes[0].x1)/2);eyes[1].cx=Math.ceil((eyes[1].x0+eyes[1].x1)/2);
-  return FACE[key]={eyes,my:Math.max(eyes[0].y1,eyes[1].y1)+1,mx:Math.floor(w/2)-1,w}}
+function faceOf(key,rowsIn,fam){if(FACE[key])return FACE[key];const rows=rowsIn||SP[key],w=rows[0].length,f=FAM[fam]||{},n=f.side?1:2,eyes=[...Array(n)].map(()=>({x0:99,x1:-1,y0:99,y1:-1}));
+  rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='e'||c==='f'){const E=eyes[n<2||i<w/2?0:1];E.x0=Math.min(E.x0,i);E.x1=Math.max(E.x1,i);E.y0=Math.min(E.y0,j);E.y1=Math.max(E.y1,j)}}));
+  eyes[0].cx=Math.floor((eyes[0].x0+eyes[0].x1)/2);if(n>1)eyes[1].cx=Math.ceil((eyes[1].x0+eyes[1].x1)/2);
+  return FACE[key]={eyes,my:Math.max(...eyes.map(E=>E.y1))+1,mx:Math.floor(w/2)-1,w,nm:!!(f.side||f.nomouth)}}
 function drawFace(F,x,y,p,eyes,mouth,flip,dim){
   const P=(i,j,c)=>{if(dim)c=mix(c,'#22301f');ctx.fillStyle=c;ctx.fillRect(x+(flip?F.w-1-i:i),y+j,1,1)},B=p.b;
   if(eyes!=='normal'&&eyes!=='sad')for(const E of F.eyes){for(let j=E.y0;j<=E.y1;j++)for(let i=E.x0;i<=E.x1;i++)P(i,j,B);
     if(eyes==='happy'){P(E.cx-1,E.y1,K);P(E.cx,E.y1-1,K);P(E.cx+1,E.y1,K)}
     else for(let i=E.cx-1;i<=E.cx+1;i++)P(i,E.y1,K)}
   if(eyes==='sad'&&frame%8<6)P(F.eyes[0].cx,F.eyes[0].y1+1,'#4fb3ff');
-  if(!mouth)return;const{mx,my}=F;for(let i=mx-1;i<=mx+2;i++)P(i,my,B);
+  if(!mouth||F.nm)return;const{mx,my}=F;for(let i=mx-1;i<=mx+2;i++)P(i,my,B);
   if(mouth==='smile'){P(mx-1,my,K);P(mx,my+1,K);P(mx+1,my+1,K);P(mx+2,my,K)}
   if(mouth==='open'){P(mx,my,K);P(mx+1,my,K);P(mx,my+1,'#ff6f91');P(mx+1,my+1,'#ff6f91')}
   if(mouth==='frown'){P(mx-1,my+1,K);P(mx,my,K);P(mx+1,my,K);P(mx+2,my+1,K)}
@@ -611,7 +631,7 @@ function draw(){
     return endFrame(p)}
   let key=S.stage==='adult'?(S.form||'adult'):S.stage;
   if(A&&A.t==='grow'&&A.f<24&&(A.f>>(A.f<12?2:1))%2)key=A.from;
-  const fe=famOf(S),bd=bodyDelta(),rows=shaped(key,bd,fe),w=rows[0].length,hgt=rows.length,F=faceOf(key+':'+bd+':'+fe,rows);
+  const fe=famOf(S),bd=bodyDelta(),rows=shaped(key,bd,fe),w=rows[0].length,hgt=rows.length,F=faceOf(key+':'+bd+':'+fe,rows,fe);
   let dx=0,dy=0,eyes='normal',mouth=null,flip=pdir<0,sleep=S.asleep;
   if(S.sick){mouth='frown';eyes='sad';dx=(frame>>2)%4===0?1:0}
   else if(S.hunger<20||S.happy<20){mouth='frown';eyes='sad'}
@@ -697,7 +717,7 @@ function drawCatch(p,x,y,w){const g=game;g.f++;
 function drawVisitor(p,dark){const v=visitor;v.f++;if(v.f>v.len){visitor=null;say(v.name+' waves goodbye!');return}
   const rows=shaped(v.key,0,v.fam),w=rows[0].length;if(v.f%3===0){v.x+=v.dir;if(v.x<1||v.x>44-w)v.dir*=-1}
   const vy=29-rows.length+((v.f>>2)%2?0:-1),q=famPal(v.fam,v.key);
-  spr(rows,v.x,vy,q,{dim:dark,flip:v.dir<0,lift:(v.f>>1)%2?'L':'R'});drawFace(faceOf(v.key+':0:'+v.fam,rows),Math.round(v.x),vy,q,v.f%40<20?'happy':'normal','smile',v.dir<0,dark);
+  spr(rows,v.x,vy,q,{dim:dark,flip:v.dir<0,lift:(v.f>>1)%2?'L':'R'});drawFace(faceOf(v.key+':0:'+v.fam,rows,v.fam),Math.round(v.x),vy,q,v.f%40<20?'happy':'normal','smile',v.dir<0,dark);
   if(v.f%24===1)burst(MINI.heart,1,v.x+w/2,vy-4)}
 function endFrame(p){drawParts(p);gx.clearRect(0,0,48,32);gx.drawImage(cv,0,0);if(act&&act.f>=act.len)act=null}
 
@@ -799,7 +819,7 @@ function awaySummary(since,mins){if(mins<10||!S.log)return;const ev=S.log.filter
   const txt=Object.entries(c).map(([m,n])=>n>1?`${m} x${n}`:m).join(', ');
   $('awayText').textContent=`${fmtAge(mins)} passed. ${S.name} ${txt}.`;$('away').hidden=false}
 const SKINS0=[['coral','Coral','#ff5d73'],['mint','Mint','#7fdcb8'],['lilac','Lilac','#bba4ff'],['lemon','Lemon','#ffe066'],['clear','Clear','rgba(200,222,240,.7)'],['midnight','Midnight','#3a2d68',1]];
-const FSKIN={meadow:['Meadow','#8fd46a'],ember:['Ember','#ff8a4a'],tide:['Tide','#6fb8ff'],star:['Star','#2d2160',1],prism:['Prism','linear-gradient(135deg,#ffd6ec,#d6f0ff,#e3d6ff)']};
+const FSKIN={meadow:['Meadow','#8fd46a'],ember:['Ember','#ff8a4a'],tide:['Tide','#6fb8ff'],star:['Star','#2d2160',1],spore:['Spore','#e8564a'],pebble:['Pebble','#8fa3b5'],puff:['Puff','#ffa6d2'],pond:['Pond','#ffdd55'],prism:['Prism','linear-gradient(135deg,#ffd6ec,#d6f0ff,#e3d6ff)']};
 let SKINS=SKINS0;
 function skinList(){return[...SKINS0,...EGGN.filter(famDone).map(k=>[k,FSKIN[k][0],FSKIN[k][1],FSKIN[k][2]])]}
 const BTNC=[['cream','Cream','#fff4d6'],['white','White','#ffffff'],['pink','Candy pink','#ffd0dc'],['sky','Sky','#cfe8ff'],['ink','Ink','#4a4060',1]];
@@ -808,7 +828,7 @@ const LKEY='blobbit-look',LOOK0={skin:'coral',lcd:'green',btn:'cream',stick:'',t
 let look={...LOOK0,...jget(LKEY,{})};try{const old=localStorage.getItem('blobbit-skin');if(old&&!jget(LKEY,null))look.skin=old}catch(e){}
 function swatches(id,list,cur,pick){const el=$(id);el.innerHTML=list.map(([k,n,c,dk])=>`<button data-s="${k}" ${dk?'data-dark':''} aria-label="${n}" title="${n}" aria-pressed="${k===cur}" style="background:${c}"></button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(b){pick(b.dataset.s);unlock();sfx('blip')}}}
-function applyLook(){SKINS=skinList();{const n=EGGN.filter(famDone).length;const h=document.getElementById('skinHint');if(h)h.textContent=n<5?`Finish a family in the Pet book to unlock its casing (${n} of 5).`:'All family casings unlocked!'}const d=$('device');d.dataset.skin=look.skin;d.dataset.btn=look.btn;SKY=TINTS[look.lcd]||TINTS.green;
+function applyLook(){SKINS=skinList();{const n=EGGN.filter(famDone).length;const h=document.getElementById('skinHint');if(h)h.textContent=n<EGGN.length?`Finish a family in the Pet book to unlock its casing (${n} of ${EGGN.length}).`:'All family casings unlocked!'}const d=$('device');d.dataset.skin=look.skin;d.dataset.btn=look.btn;SKY=TINTS[look.lcd]||TINTS.green;
   document.querySelector('.lcd').style.background=SKY.day.bg;
   $('stick').textContent=(look.stick||'BLOBBIT').toUpperCase();
   if(look.theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=look.theme;
@@ -854,7 +874,7 @@ function svgSprite(rows,p,sil){let r='';rows.forEach((row,j)=>{[...row].forEach(
   const w=rows[0].length,h=rows.length,m=Math.max(w,h);return`<svg viewBox="${(w-m)/2} ${(h-m)/2} ${m} ${m}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
 let bookTab=null;
 function renderBook(){const d=jget(DKEY,{}),u=eggs().u;if(!bookTab)bookTab=famOf(S);const f=FAM[bookTab],open=u.includes(bookTab),n=grownCount(d);
-  $('bkCount').textContent=`${n} of 15 grown forms found. Each egg grows into three forms, depending on how you care for it.`;$('bkMeter').style.width=(n/15*100)+'%';
+  $('bkCount').textContent=`${n} of ${EGGN.length*3} grown forms found. Each egg grows into three forms, depending on how you care for it.`;$('bkMeter').style.width=(n/(EGGN.length*3)*100)+'%';
   $('btabs').innerHTML=EGGN.map(k=>`<button data-t="${k}" aria-pressed="${k===bookTab}" aria-label="${u.includes(k)||k!=='prism'?FAM[k].n:'Secret'} family">${eggSvg(k,!u.includes(k)&&k==='prism')}${GROWNK.filter(g=>d[k+':'+g]).length}/3</button>`).join('');
   const el=$('book');el.innerHTML='';
   const cells=[...YOUNGK.map((k,i)=>[k,f.young[i],['Hatchling','Young','Teen'][i]]),...GROWNK.map((k,i)=>[k,f.grown[k],['Great care','Good care','Many slips'][i]])];
@@ -888,9 +908,9 @@ $('saveMake').onclick=()=>{if(!S)return;save();const c='BLBSAVE-'+b64e({S:{...S,
 let loadArm=0;
 $('saveLoad').onclick=()=>{const t=$('saveIn').value.trim();let v;try{if(!t.startsWith('BLBSAVE-'))throw 0;v=b64d(t.slice(8));if(!v||!v.S||v.S.v!==1||typeof v.S.name!=='string')throw 0}catch(e){return $('saveNote').textContent="That save code doesn't look right."}
   if(S&&S.stage!=='dead'&&Date.now()>loadArm){loadArm=Date.now()+4000;return $('saveNote').textContent=`This replaces ${S.name}. Tap Load again to confirm.`}
-  const n=v.S;n.name=n.name.slice(0,14);n.last=Date.now();n.log=[];if(!(n.pal>=0&&n.pal<4))n.pal=0;S=n;jset(GKEY,Array.isArray(v.g)?v.g.slice(0,30):[]);if(!FAM[n.egg]||n.egg==='__proto__')n.egg='meadow';jset(DKEY,cleanDex(v.d));{const e=v.e&&typeof v.e==='object'?v.e:{};jset(EKEY,{u:Array.isArray(e.u)?e.u.filter(k=>EGGN.includes(k)):['meadow'],wins:Math.max(0,Math.min(999,+e.wins||0))})}checkUnlocks(true);applyLook();jset(FKEY,Array.isArray(v.f)?v.f.slice(0,40):[]);
+  const n=v.S;n.name=n.name.slice(0,14);n.last=Date.now();n.log=[];if(!(n.pal>=0&&n.pal<4))n.pal=0;S=n;jset(GKEY,Array.isArray(v.g)?v.g.slice(0,30):[]);if(!FAM[n.egg]||n.egg==='__proto__')n.egg='meadow';jset(DKEY,cleanDex(v.d));{const e=v.e&&typeof v.e==='object'?v.e:{};jset(EKEY,{u:Array.isArray(e.u)?e.u.filter(k=>EGGN.includes(k)):['meadow'],wins:Math.max(0,Math.min(999,+e.wins||0)),cleans:Math.max(0,Math.min(9999,+e.cleans||0))})}checkUnlocks(true);applyLook();jset(FKEY,Array.isArray(v.f)?v.f.slice(0,40):[]);
   game=null;act=null;visitor=null;feedMenu=talkMenu=gameMenu=false;$('ov').hidden=true;save();renderGraves();renderBook();renderBtns();$('saveIn').value='';$('saveNote').textContent=S.name+' is here!'};
-function wakeNow(){if(!S||!S.asleep||S.stage==='egg'||S.stage==='dead')return;const h=new Date(S.clock).getHours(),bed=famOf(S)==='star'?(h>=1&&h<10):(h>=22||h<7);if(!bed&&(S.energy>=100||(S.lights&&S.energy>=30))){S.asleep=false;logE(S,'woke up');play('wake');say('Good morning!')}}
+function wakeNow(){if(!S||!S.asleep||S.stage==='egg'||S.stage==='dead')return;const h=new Date(S.clock).getHours(),bed=bedAt(famOf(S),h);if(!bed&&(S.energy>=100||(S.lights&&S.energy>=30))){S.asleep=false;logE(S,'woke up');play('wake');say('Good morning!')}}
 function setSpeed(v){if(!S)return;advance();S.speed=v;if(v===1){S.clock=Date.now();S.acc=0;wakeNow()}save();renderBtns()}
 $('spd1').onclick=()=>setSpeed(1);$('spd60').onclick=()=>setSpeed(60);
 let armed=0;
@@ -911,10 +931,10 @@ function predictNeeds(){if(!S||S.stage==='egg'||S.stage==='dead')return[];
   if(S.health<=50)add('hurt',Date.now()+30*60000,nm+"'s health is down to half. Check on them!");
   let clock=S.clock,real=Date.now();const per=60000/(S.speed||1);
   for(let i=0;i<4320&&real<Date.now()+3*864e5;i++){clock+=60000;real+=per;
-    const h=new Date(clock).getHours(),bed=fe==='star'?(h>=1&&h<10):(h>=22||h<7);
+    const h=new Date(clock).getHours(),bed=bedAt(fe,h);
     if(!q.asleep&&(bed||q.energy<=5||(!S.lights&&q.energy<95)))q.asleep=true;else if(q.asleep&&!bed&&(q.energy>=100||(S.lights&&q.energy>=30)))q.asleep=false;
-    const a=q.asleep;q.hunger-=(a?3:8)*(fe==='ember'?1.25:1)/60;q.happy-=((a?2:6)*(S.trait==='Sunny'?.75:1)+(a&&S.lights?5:0)+(fe==='prism'&&(q.hunger<50||q.energy<50)?3:0))/60;
-    q.energy=Math.max(0,Math.min(100,q.energy+(a?25/60:-(S.weight>=25?10:7)/60)));
+    const a=q.asleep;q.hunger-=(a?3:8)*hungerX(fe)/60;q.happy-=((a?2:6)*(S.trait==='Sunny'?.75:1)*darkFunX(fe,a,S.lights)+(a&&S.lights?5:0)+(fe==='prism'&&(q.hunger<50||q.energy<50)?3:0))/60;
+    q.energy=Math.max(0,Math.min(100,q.energy+(a?25*napX(fe)/60:-(S.weight>=25?10:7)/60)));
     if(!a&&++q.poopT>=(fe==='tide'?120:180)){q.poopT=0;if(q.poop<4)q.poop++}
     if(S.hunger>50&&q.hunger<=50)add('halfFood',real,nm+"'s food is down to half.");
     if(S.happy>50&&q.happy<=50)add('halfFun',real,nm+"'s fun is down to half.");
