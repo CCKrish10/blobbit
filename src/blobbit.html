@@ -458,7 +458,7 @@ function step(s){
   if(s.stage==='baby'&&g>=GROW.baby*gm)grow(s,'child');
   else if(s.stage==='child'&&g>=GROW.child*gm)grow(s,'teen');
   else if(s.stage==='teen'&&g>=GROW.teen*gm){s.form=s.mistakes<=1&&s.disc>=60?'wing':s.mistakes<=3?'adult':'grump';grow(s,'adult')}
-  if(s.health<=0){s.lastStage=s.stage;s.stage='dead';s.call=0;s.diedAt=s.age;s.asleep=false;game=null;feedMenu=false;talkMenu=false;gameMenu=false;visitor=null;addGrave(s);logE(s,'passed away');sfx('die');setTimeout(()=>{renderBtns();renderGraves()})}
+  if(s.health<=0){s.lastStage=s.stage;s.stage='dead';s.call=0;s.diedAt=s.age;s.asleep=false;game=null;feedMenu=false;talkMenu=false;gameMenu=false;healMenu=false;visitor=null;addGrave(s);logE(s,'passed away');sfx('die');setTimeout(()=>{renderBtns();renderGraves()})}
 }
 function grow(s,to){const from=s.stage;s.stage=to;const nm=an(to==='adult'?formName(famOf(s),s.form):youngName(famOf(s),to));say('It grew into '+nm+'!');play('grow',{from});logE(s,'grew into '+nm);dexAdd(s)}
 function advance(){
@@ -487,11 +487,12 @@ const ACT={
  feed(){openFeed()},
  play(){if(S.energy<15){play('shake');sfx('sad');return say('Too tired to play')}if(S.disc<30&&Math.random()<.25){play('shake');sfx('sad');return say('It refuses to play. Needs manners')}gameMenu=true;renderBtns()},
  clean(){if(!S.poop){play('shake');return say('Already clean')}play('clean',{old:S.poop});{const e=eggs();e.cleans+=S.poop;jset(EKEY,e);setTimeout(checkUnlocks,1500)}S.poop=0;S.happy=clamp(S.happy+(famOf(S)==='pond'?13:3));bump('happy');if(famOf(S)==='pond')pop('+Fun','#a07800');say(S.asleep?'Cleaned up quietly. Still asleep':'Scrub scrub... clean!')},
- heal(){if(!S.sick){play('shake');return say("It isn't sick")}play('heal');S.sick=false;S.health=clamp(S.health+10);S.happy=clamp(S.happy-5);bump('health');setTimeout(()=>pop('+Health','#2e8f5a'),1200);say(S.asleep?'Medicine given. It sleeps on':'Medicine! Yuck, but better')},
+ heal(){if(!S.sick){play('shake');return say("It isn't sick")}healMenu=true;toast=null;renderBtns()},
+ healYes(){healMenu=false;if(!S.sick)return;play('heal');S.sick=false;S.health=clamp(S.health+10);S.happy=clamp(S.happy-5);bump('health');setTimeout(()=>pop('+Health','#2e8f5a'),1200);say(S.asleep?'Medicine given. It sleeps on':'Medicine! Yuck, but better')},
  talk(){talkMenu=true;renderBtns()},
  light(){S.lights=!S.lights;if(S.lights)setTimeout(()=>{wakeNow();renderBtns()},1200);if(!S.lights)play('yawn');else if(!S.asleep||S.energy>=30)play('wake');say(S.lights?'Light on':'Light off... yawn')},
 };
-let feedMenu=false,talkMenu=false,gameMenu=false,visitor=null;
+let feedMenu=false,talkMenu=false,gameMenu=false,healMenu=false,visitor=null;
 function scold(){talkMenu=false;
   if(S.call){S.call=0;S.disc=clamp(S.disc+25);S.happy=clamp(S.happy-3);play('shake');sfx('scold');pop('+Manners','#6b3fd6');say('It settles down. Manners up!')}
   else{S.happy=clamp(S.happy-15);S.mistakes++;bump('happy');play('lose');sfx('sad');say("It didn't do anything wrong! It's upset")}
@@ -713,6 +714,7 @@ $('stats').innerHTML=STATS.map(([k,l,c])=>`<div class="st"><span>${l}</span><div
 function renderBtns(){let b;
   if(feedMenu)b=[...Object.entries(FOODS).map(([k,F])=>['f_'+k,F.n,SP[F.spr]]),['back','Back',ICON.left]];
   else if(gameMenu)b=[['g_guess','Guess',ICON.right],['g_catch','Catch',SP.apple],['g_memory','Memory',SP.star],['back','Back',ICON.left]];
+  else if(healMenu)b=[['healYes','Yes, heal',ICON.heal],['back','No',ICON.left]];
   else if(S&&S.stage==='dead')b=[['egg','New egg',SP.egg]];
   else if(game&&game.type==='memory')b=[['m0','Heart',SP.heart],['m1','Star',SP.star],['m2','Note',SP.note]];
   else if(game&&game.type==='catch')b=[['cl','Left',ICON.left],['cr','Right',ICON.right]];
@@ -731,7 +733,7 @@ $('btns').addEventListener('click',e=>{const t=e.target.closest('button');if(!t|
   if(/^m\d$/.test(a))return memPress(+a[1]);
   if(a==='pass')return passOn();
   if(a==='egg'){openOv('new','Mochi',famOf(S));return}
-  if(a==='back'){feedMenu=talkMenu=gameMenu=false;return renderBtns()}
+  if(a==='back'){feedMenu=talkMenu=gameMenu=healMenu=false;return renderBtns()}
   if(a==='scold')return scold();if(a==='givein')return giveIn();
   if(a==='left'||a==='right')return guess(a);
   ACT[a]();save();renderBtns()});
@@ -745,6 +747,7 @@ function status(){
   if(game&&game.type==='catch')return`Apples: ${game.score} · ${Math.max(0,Math.ceil((game.dur-game.f)/8))}s left`;
   if(game&&game.type==='memory')return game.phase==='input'?`Repeat it: ${game.i}/${game.seq.length}`:'Watch closely...';
   if(visitor)return`${visitor.name} is visiting!`;
+  if(healMenu)return'Give medicine. Are you sure?';
   if(S.sick)return'Feeling sick! It needs medicine';
   if(S.call&&!S.asleep)return"It's calling for you! Use Talk";
   if(S.asleep&&S.lights)return'Zzz... too bright to sleep well';
@@ -773,7 +776,7 @@ function ui(){muteUI();if(S&&!nameDirty&&$('nameIn').value!==S.name)petLook();
   {const c=myCode();if($('myCode').textContent!==(c||'Hatch your pet first'))$('myCode').textContent=c||'Hatch your pet first'}
   $('iGen').textContent='Gen '+S.gen;$('iTrait').textContent=S.trait||'None';$('iSnack').textContent=S.stage==='egg'?'-':S.snacks+' / 4';
   const off=S.stage==='egg'||S.stage==='dead';
-  document.querySelectorAll('#btns button').forEach(b=>{const a=b.dataset.a;b.disabled=(off&&a!=='egg')||(S.asleep&&!['light','clean','heal','left','right','back','cl','cr','m0','m1','m2'].includes(a))||(!!game&&game.type==='memory'&&/^m\d$/.test(a)&&game.phase!=='input')});
+  document.querySelectorAll('#btns button').forEach(b=>{const a=b.dataset.a;b.disabled=(off&&a!=='egg')||(S.asleep&&!['light','clean','heal','healYes','left','right','back','cl','cr','m0','m1','m2'].includes(a))||(!!game&&game.type==='memory'&&/^m\d$/.test(a)&&game.phase!=='input')});
   $('spd1').setAttribute('aria-pressed',S.speed===1);$('spd60').setAttribute('aria-pressed',S.speed===60);$('spdBadge').hidden=S.speed!==60;if(S.speed===60){const t='FAST x60 · '+new Date(S.clock).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});if($('spdBadge').textContent!==t)$('spdBadge').textContent=t}syncSegs();
   const ov=$('ov');
 }
@@ -787,7 +790,7 @@ $('eggPick').addEventListener('click',e=>{const b=e.target.closest('button');if(
 function openOv(mode,name,egg){checkUnlocks(true);ovMode=mode;ovEgg=eggs().u.includes(egg)?egg:'meadow';
   $('ovText').textContent=mode==='heir'?'An egg remains! Keep it or swap:':'Pick an egg and name it:';$('ovBtn').textContent=mode==='heir'?'Keep':'Start';$('petName').value=name;renderPick();$('ov').hidden=false}
 $('ov').addEventListener('submit',e=>{e.preventDefault();if(ovMode==='heir'&&S&&S.stage==='egg'){S.name=$('petName').value.trim().slice(0,14)||S.name;S.egg=ovEgg;ovMode='new';$('ov').hidden=true;save();renderBtns();return}
-  const n=$('petName').value.trim().slice(0,10)||'Mochi';const sp=S?S.speed:1;S=fresh(n,ovEgg);S.speed=sp;px=18;feedMenu=talkMenu=gameMenu=false;game=null;act=null;visitor=null;$('ov').hidden=true;save();renderBtns()});
+  const n=$('petName').value.trim().slice(0,10)||'Mochi';const sp=S?S.speed:1;S=fresh(n,ovEgg);S.speed=sp;px=18;feedMenu=talkMenu=gameMenu=healMenu=false;game=null;act=null;visitor=null;$('ov').hidden=true;save();renderBtns()});
 let prevNeeds='',prevList=[];
 function watchNeeds(){const n=S.stage==='egg'||S.stage==='dead'?[]:[S.hunger<20&&'hungry',S.happy<20&&'bored',S.sick&&'sick',S.poop>=2&&'messy',S.call&&'calling'].filter(Boolean);
   const fresh=n.some(x=>!prevNeeds.includes(x));prevNeeds=n.join();
@@ -895,7 +898,7 @@ let loadArm=0;
 $('saveLoad').onclick=()=>{const t=$('saveIn').value.trim();let v;try{if(!t.startsWith('BLBSAVE-'))throw 0;v=b64d(t.slice(8));if(!v||!v.S||v.S.v!==1||typeof v.S.name!=='string')throw 0}catch(e){return $('saveNote').textContent="That save code doesn't look right."}
   if(S&&S.stage!=='dead'&&Date.now()>loadArm){loadArm=Date.now()+4000;return $('saveNote').textContent=`This replaces ${S.name}. Tap Load again to confirm.`}
   const n=v.S;n.name=n.name.slice(0,14);n.last=Date.now();n.log=[];if(!(n.pal>=0&&n.pal<4))n.pal=0;S=n;jset(GKEY,Array.isArray(v.g)?v.g.slice(0,30):[]);if(!FAM[n.egg]||n.egg==='__proto__')n.egg='meadow';jset(DKEY,cleanDex(v.d));{const e=v.e&&typeof v.e==='object'?v.e:{};jset(EKEY,{u:Array.isArray(e.u)?e.u.filter(k=>EGGN.includes(k)):['meadow'],wins:Math.max(0,Math.min(999,+e.wins||0)),cleans:Math.max(0,Math.min(9999,+e.cleans||0))})}checkUnlocks(true);applyLook();jset(FKEY,Array.isArray(v.f)?v.f.slice(0,40):[]);
-  game=null;act=null;visitor=null;feedMenu=talkMenu=gameMenu=false;$('ov').hidden=true;save();renderGraves();renderBook();renderBtns();$('saveIn').value='';$('saveNote').textContent=S.name+' is here!'};
+  game=null;act=null;visitor=null;feedMenu=talkMenu=gameMenu=healMenu=false;$('ov').hidden=true;save();renderGraves();renderBook();renderBtns();$('saveIn').value='';$('saveNote').textContent=S.name+' is here!'};
 function wakeNow(){if(!S||!S.asleep||S.stage==='egg'||S.stage==='dead')return;const h=new Date(S.clock).getHours(),bed=bedAt(famOf(S),h);if(!bed&&(S.energy>=100||(S.lights&&S.energy>=30))){S.asleep=false;logE(S,'woke up');play('wake');say('Good morning!')}}
 function setSpeed(v){if(!S)return;advance();S.speed=v;if(v===1){S.clock=Date.now();S.acc=0;wakeNow()}save();renderBtns()}
 $('spd1').onclick=()=>setSpeed(1);$('spd60').onclick=()=>setSpeed(60);
